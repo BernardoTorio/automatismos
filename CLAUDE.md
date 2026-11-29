@@ -46,6 +46,14 @@ subir.bat                  publica todo con doble clic
 - Tests: una tarjeta por test; el test vuelve a `index.html#tests`.
 - **Letra delante del número (T, P, E)**, igual en las tres webs: cada animación dice a qué se refiere. **T** si explica un apartado del tema (`T5.5`, `T6.4`), **P** si es la solución de un ejercicio de una práctica (`P4.1`, `P3.2 y 3.3`) y **E** si es un ejercicio suelto, como los de los exámenes (`E1`, `E2`). Así se ve, por ejemplo, que la T5.5 del grupo de la Práctica 4 explica un apartado del Tema 5. Va en las tarjetas, en «Ahora en clase» (`ruta` y `chips`), en la tira, en la última miga, en el título y en el botón «Siguiente». Los tests y las medidas no llevan letra. Una animación nueva se pone ya con su letra.
 
+## Retoques de interfaz y distribución de la portada (29/11/2026)
+- Se probaron primero en `RecuperacionAutomatismos` (skills **make-interfaces-feel-better** y **antialgorithm**, «opción B») y el profesor pidió llevarlos **a todas las webs**: automatismos, domotica, maquinas, RecuperacionAutomatismos y provisional. Van igual en todas.
+- Solo `index.html`: dos bloques de CSS al final del `<style>`, «retoques de interfaz (29/11/2026)» y «distribución (29/11/2026)».
+  - **Distribución**: las tarjetas (`.cards2`) van en **4 columnas en el ordenador** (desde 1000 px; la página se ensancha de 860 a 1180 px) y en **2 en el móvil**, con el número arriba y el título y la descripción debajo. Lo pidió el profesor: «es una web de clase, tiene que organizar conocimientos, debe ser seria».
+  - **Retoques**: accesos de cada tema a 44 px; al pulsar, los botones **se hunden 2 px, como un pulsador del aula**, y las tarjetas cambian de fondo; títulos con `text-wrap: balance`; con el teclado, el foco lleva el **recuadro amarillo de un pulsador fijado** (`#F2B400`); por la barra verde de «Ahora en clase» y del tema de ahora bajan **los puntos amarillos de la corriente** (`#FFE28A`, como el `.flow` de las animaciones). Con «reducir movimiento», ni se hunden ni se mueven los puntos.
+- Si se rehace o se copia la portada de otra web, los dos bloques **no se pueden perder** (están también en `claude/automatismos/recuperacion_interfaz_estado.md`, en el proyecto «Materiales para instituto»).
+- No se aplicó (cambia el aspecto; lo decide el profesor): radios concéntricos, sombras en vez de bordes y letra más fina en Mac.
+
 ## Tests: mapa y test a medias
 - A la izquierda, el mapa de preguntas con colores (verde, rojo, gris) y, a la derecha, «Cómo vas»; en el móvil, una barra abajo que abre el mapa.
 - El test a medias **se guarda solo en ese navegador** (`localStorage`, clave `testProg:<archivo>`): al volver, la pantalla de inicio ofrece «Seguir donde lo dejé» o «Borrarlo». Se borra al terminarlo entero.
