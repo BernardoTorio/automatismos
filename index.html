@@ -233,7 +233,7 @@ details.grp summary:hover,details.grp summary:focus-visible{border-radius:5px}
   </a>
   <a class="pdf" href="temas/T6_Dimensionamiento_protecciones.pdf" download>
     <div class="ico">PDF</div>
-    <div>Tema 6 · Dimensionamiento de protecciones<small>Leer la placa del motor (estrella y triángulo), calibre, cable, curvas B, C y D, arranque, relé térmico, fusibles, guardamotor y cuadros con varios motores</small></div>
+    <div>Tema 6 · Dimensionamiento de protecciones<small>Leer la placa del motor (estrella y triángulo), calibre, cable, curvas B, C y D, arranque, relé térmico, guardamotor y cuadros con varios motores</small></div>
   </a>
   </section>
   <section id="sec-practicas">
@@ -485,10 +485,10 @@ details.grp summary:hover,details.grp summary:focus-visible{border-radius:5px}
   </a>
   <a class="card" href="proteger_motor.html">
     <div class="num">T6.8</div>
-    <div><h2>Tres formas de proteger un motor</h2><p>Magnetotérmico + térmico, fusibles aM/gG + térmico o guardamotor: qué salta con una sobrecarga, un cortocircuito o el arranque. La ruleta del térmico. Apartados 6.8, 6.9 y 6.10.</p></div>
+    <div><h2>Dos formas de proteger un motor</h2><p>Magnetotérmico + térmico o guardamotor: qué salta con una sobrecarga, un cortocircuito o el arranque. La ruleta del térmico. Apartados 6.8 y 6.9.</p></div>
   </a>
   <a class="card" href="cuadro_motores.html">
-    <div class="num">T6.11</div>
+    <div class="num">T6.10</div>
     <div><h2>Un cuadro con varios motores</h2><p>Leer la placa (estrella o triángulo), la línea general y la selectividad, las pinzas en las tres fases y la falta de una fase.</p></div>
   </a>
     </div>
@@ -766,10 +766,10 @@ details.grp summary:hover,details.grp summary:focus-visible{border-radius:5px}
   </a>
   <a class="card" href="proteger_motor.html">
     <div class="num">T6.8</div>
-    <div><h2>Tres formas de proteger un motor</h2><p>Magnetotérmico + térmico, fusibles aM/gG + térmico o guardamotor: qué salta con una sobrecarga, un cortocircuito o el arranque. La ruleta del térmico. Apartados 6.8, 6.9 y 6.10.</p></div>
+    <div><h2>Dos formas de proteger un motor</h2><p>Magnetotérmico + térmico o guardamotor: qué salta con una sobrecarga, un cortocircuito o el arranque. La ruleta del térmico. Apartados 6.8 y 6.9.</p></div>
   </a>
   <a class="card" href="cuadro_motores.html">
-    <div class="num">T6.11</div>
+    <div class="num">T6.10</div>
     <div><h2>Un cuadro con varios motores</h2><p>Leer la placa (estrella o triángulo), la línea general y la selectividad, las pinzas en las tres fases y la falta de una fase.</p></div>
   </a>
     </div>
@@ -857,7 +857,7 @@ details.grp summary:hover,details.grp summary:focus-visible{border-radius:5px}
     {n:5, t:'Temporizadores y cambio de sentido de giro', pdf:'temas/T5_Temporizadores_y_cambio_de_sentido.pdf', chips:[['Prácticas 4 y 5','#practicas'],['Animación T5.2','cronograma_temporizadores.html'],['Animación T5.5','usos_temporizadores.html'],['Animación T5.9','puentes_inversion.html'],['Test T5-T6','test_t5_t6.html']],
      ruta:[['T5.2','cronograma_temporizadores.html'],['T5.5','usos_temporizadores.html'],['T5.9','puentes_inversion.html']]},
     {n:6, t:'Dimensionamiento de protecciones', pdf:'temas/T6_Dimensionamiento_protecciones.pdf', chips:[['20 ejercicios','ejercicios/T6_Ejercicios_Dimensionamiento_protecciones.pdf'],['6 animaciones','#ejercicios'],['Test T5-T6','test_t5_t6.html']],
-     ruta:[['T6.4','intensidad_calor.html'],['T6.5','regla_ib_in_iz.html'],['T6.6','curvas_disparo.html'],['T6.7','arranque_curvas.html'],['T6.8','proteger_motor.html'],['T6.11','cuadro_motores.html']]}
+     ruta:[['T6.4','intensidad_calor.html'],['T6.5','regla_ib_in_iz.html'],['T6.6','curvas_disparo.html'],['T6.7','arranque_curvas.html'],['T6.8','proteger_motor.html'],['T6.10','cuadro_motores.html']]}
   ];
   function link(c){ var f = /\.pdf$/.test(c[1]); return '<a href="'+c[1]+'"'+(f?' download':'')+'>'+c[0]+'</a>'; }
   document.getElementById('temasList').innerHTML = T.slice().reverse().map(function(x){
