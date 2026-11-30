@@ -216,7 +216,7 @@ function start(){
   try { mode = localStorage.getItem('testModoAuto') || 'orden'; } catch(e) {}
   app.innerHTML = `
   <h1>Test examen 28 de octubre · <span>Automatismos</span></h1>
-  <p class="sub">${N} preguntas: temas 1 a 4 y prácticas 1 y 2. Recuerda: <b>borne = tornillo</b> del aparato.</p>
+  <p class="sub">${N} preguntas: temas 1 a 4 y prácticas 1 y 2.</p>
   <div class="card">
     <fieldset><legend>¿Cómo quieres hacerlo?</legend><div class="chips">
       <label class="chip"><input type="radio" name="modo" value="orden" ${mode==='orden'?'checked':''}><span>En orden</span></label>

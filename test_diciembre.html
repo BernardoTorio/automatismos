@@ -216,7 +216,7 @@ function start(){
   try { mode = localStorage.getItem('testModoAuto') || 'orden'; } catch(e) {}
   app.innerHTML = `
   <h1>Test examen de diciembre · <span>Automatismos</span></h1>
-  <p class="sub">${N} preguntas: Práctica 3 (esquemas de fuerza, tres motores y sus térmicos). Recuerda: <b>borne = tornillo</b> del aparato.</p>
+  <p class="sub">${N} preguntas: Práctica 3 (esquemas de fuerza, tres motores y sus térmicos).</p>
   <div class="card">
     <fieldset><legend>¿Cómo quieres hacerlo?</legend><div class="chips">
       <label class="chip"><input type="radio" name="modo" value="orden" ${mode==='orden'?'checked':''}><span>En orden</span></label>

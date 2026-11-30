@@ -216,7 +216,7 @@ function start(){
   try { mode = localStorage.getItem('testModoAuto') || 'orden'; } catch(e) {}
   app.innerHTML = `
   <h1>Test Temas 5 y 6 · <span>Automatismos</span></h1>
-  <p class="sub">${N} preguntas: Tema 6 (dimensionar protecciones), Tema 5 (temporizadores y cambio de sentido) y medidas con la pinza amperimétrica. Recuerda: <b>borne = tornillo</b> del aparato.</p>
+  <p class="sub">${N} preguntas: Tema 6 (dimensionar protecciones), Tema 5 (temporizadores y cambio de sentido) y medidas con la pinza amperimétrica.</p>
   <div class="card">
     <fieldset><legend>¿Cómo quieres hacerlo?</legend><div class="chips">
       <label class="chip"><input type="radio" name="modo" value="orden" ${mode==='orden'?'checked':''}><span>En orden</span></label>
