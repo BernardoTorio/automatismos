@@ -1,6 +1,6 @@
 # Automatismos Industriales — I.E.S. Trinidad Arroyo (Palencia)
 
-Web de clase para alumnos de FP (unos 16 años, muchos con problemas de atención): apuntes, prácticas y ejercicios en PDF, animaciones HTML interactivas de los esquemas y tests. Se publica con **GitHub Pages** desde `main`, carpeta raíz: **https://bernardotorio.github.io/automatismos/** (repositorio `BernardoTorio/automatismos`, carpeta local `C:\dev\automatismos`). Es el modelo de las otras dos webs (domotica, maquinas): **las tres se mueven igual**.
+Web de clase para alumnos de FP (unos 16 años, muchos con problemas de atención): apuntes, prácticas y ejercicios en PDF, animaciones HTML interactivas de los esquemas y tests. Se publica con **GitHub Pages** desde `main`, carpeta raíz: **https://bernardotorio.github.io/automatismos/** (repositorio `BernardoTorio/automatismos`, carpeta local `C:\dev\instituto\automatismos`). Es el modelo de las otras dos webs (domotica, maquinas): **las tres se mueven igual**.
 
 Los alumnos entran desde **códigos QR impresos en los apuntes**, que apuntan a `https://bernardotorio.github.io/automatismos/<archivo>.html`. Por eso:
 - **Los nombres de archivo no se cambian nunca**: al corregir algo se sobrescribe el mismo archivo.
@@ -156,17 +156,28 @@ Q magnetotérmico/diferencial · F fusible y relé térmico · S pulsadores y de
 - Cuando tiene sentido, se puede **quitar un contacto** tocándolo (13-14, 61-62, 53-54): queda en gris con una cruz roja y, si estaba en serie, se sustituye por un puente.
 - Lenguaje sencillo y directo, en español; frases cortas.
 
+## Valores fijos (se repiten en las páginas: respetarlos en las nuevas)
+Entre paréntesis, en cuántos `.html` de la raíz aparecen (hay 50).
+- **Paleta** (`:root`, 45): `--bg #EEF1F4`, `--ink #1a1a1a`, `--muted #56606b`, `--line #cfd6de`, `--paper`/`--panel`/`--btn` `#ffffff`, `--ok #2E8B3E`, `--warn #C0392B`, `--fase #D0191C` (rojo), `--neutro #1F5FBF` (azul). La corriente va en `#FFE28A` (ver «Estilo de las animaciones»). La variable `--flow` (`#F2B400`, en 44) es, pese al nombre, el amarillo del foco de teclado, del pulsador fijado y del borde de los cajones, **no el color de la corriente**; no cumplen la norma de la corriente (pendiente de corregir) las ocho `p4_*.html` (`stroke:var(--flow)`, 4,5 px, `3 9`, 0,7 s) y `proteger_motor.html` y `pinza.html` (`stroke:#F2B400`, 4 px, `10 10`). Oscuro: `--bg #15191e`, `--panel #1f252c`, `--btn #262d35`, `--ink #eef1f4`, `--muted #a9b3bd`, `--line #36404b`. En la portada, oscuro `--fase #FF7A70` y `--neutro #6FA8FF`; verdes `#5E8C1A`, `#6A9A1F`, `#9CCB4A` (iguales en las tres portadas).
+- **Letra** (49): `"Atkinson Hyperlegible",Verdana,Arial,sans-serif`.
+- **Modo claro/oscuro** (49): clave `tema` (`light` / `dark`) en `data-theme` de `<html>`; `@media (prefers-color-scheme: dark)` (49) y `@media (prefers-reduced-motion: reduce)` (40; las del Tema 6 lo miran con `matchMedia`).
+- **Barra de arriba** (45): `<header class="topbar">` con `.tbback` («← Volver al índice», 44 px de alto), migas `<nav class="crumbs">` (`.in`, separador `<span class="sep">›</span>`) y `.themebtn` (44 px). En los tests el title es «Volver al índice (Esc)» (los 4); en lo demás, «(tecla Esc)» (44).
+- **Animación de la corriente**: `@keyframes run` con `animation: run .9s linear infinite` (28). Línea discontinua del accionamiento: `.dash` `stroke:#111; stroke-width:2; stroke-dasharray:7 5` (28). Zonas táctiles invisibles: `.hitbox` (o `.hb`) transparentes con `stroke-dasharray:4 4` (36).
+- **Botón grande final** (`.nextbig`, 26): «Siguiente: T5.5 Título →» / «Siguiente: P4.2 Título →»; en la última del grupo, «Has llegado al final de la Práctica 4 · Volver a las prácticas →».
+- **Cortes de ancho** más usados en animaciones: 820 px y 460 px (26); página de 1180 px (25).
+- **Tests** (los 4 con `DATA`): cada pregunta `{n, ans, tema, t, dif, tipo, q, ok, d, j, img, cap, cat}` — `ok` la buena, `d` las malas, `j` el «¿Por qué?», `ans` la letra en papel, `dif` `M` o `D`, `tipo` en mayúsculas (`MED`, `SIM`, `PULSA`, `SEG`, `MAL`, `APA`, `AVE`…). `IMGS = {"figNN.png": "data:image/png;base64,…"}`. Funciones `show`, `paint`, `answer`, `result`. Textos fijos: «Cómo vas», «Seguir donde lo dejé», «La buena es la opción C», modos «En orden», «Al azar», «Por tema» y «las que faltan». Mapa fijo a la izquierda desde 1240 px (`min-width:1240px` / `max-width:1239px`). Último modo en `testModoAuto`.
+
 ## Comprobaciones automáticas
 - **Antes de publicar**, `comprobar_web.py` (proyecto «Materiales para instituto», `claude/herramientas/`; skill «comprobar-web-de-clase») abre todas las páginas con Chrome en escritorio y en 400 px, en claro y en oscuro. **Errores**: fallos de JavaScript, enlaces rotos (también los que crea la portada), páginas que se salen por la derecha, la tira mal, un archivo que ya no está. **Avisos**: falta el botón de volver, la miga, el modo claro/oscuro o Esc. Con `--antes-git origin/main` dice qué páginas se ven distintas de las publicadas: tienen que ser solo las tocadas.
 - **Al subir**, `.github/workflows/enlaces.yml` (lychee) revisa los enlaces de los `.html` de la raíz; un enlace a un archivo que no existe deja ✗ roja en el commit y manda un correo (la web se publica igual). Un PDF enlazado que aún no está subido va en `.lycheeignore` (una línea) hasta que se suba.
 - **Cada noche**, el repositorio privado `BernardoTorio/comprobaciones` comprueba las tres webs y abre una incidencia si hay errores o páginas que han cambiado de aspecto.
 
-## Los Word originales: `C:\dev\originales`
-Los PDF salen de un Word, que no se sube a GitHub pero **no se pierde**: está en `C:\dev\originales` (PC del profesor, fuera de git), común a las tres webs: `automatismos\ domotica\ maquinas\` › `temas\ practicas\ ejercicios\ tests\ examenes\ programacion\ otros\`, con la última versión arriba y todas en `versiones\nombre__AAAA-MM-DD_HHMM.docx`; además `_sin_clasificar\`, `_registro\` (índice, log, `pdf_sin_word.txt`), `reglas.csv` y `LEEME.txt`.
+## Los Word originales: `C:\dev\instituto\originales`
+Los PDF salen de un Word, que no se sube a GitHub pero **no se pierde**: está en `C:\dev\instituto\originales` (PC del profesor, fuera de git), común a las tres webs: `automatismos\ domotica\ maquinas\` › `temas\ practicas\ ejercicios\ tests\ examenes\ programacion\ otros\`, con la última versión arriba y todas en `versiones\nombre__AAAA-MM-DD_HHMM.docx`; además `_sin_clasificar\`, `_registro\` (índice, log, `pdf_sin_word.txt`), `reglas.csv` y `LEEME.txt`. Reglas de nombres, en `C:\dev\instituto\originales\CLAUDE.md`.
 - **El Word se llama igual que su PDF** (`temas\T6_Dimensionamiento_protecciones.docx` → `temas/T6_Dimensionamiento_protecciones.pdf`) y lleva la asignatura en el nombre (`…_Automatismos`, `2MT-…`, `…_Maquinas_2MB`); si no, una línea en `reglas.csv`.
 - **Para cambiar un PDF publicado se parte de su Word** (la última o una de `versiones\`). Nunca se rehace desde el PDF sin mirar antes ahí; si no está (`_registro\pdf_sin_word.txt`), se avisa al profesor.
 - **Todo Word nuevo o cambiado se guarda en su sitio** en cuanto está hecho; antes de escribir encima de la última, si no está ya en `versiones\` con su fecha, se copia allí. Sin acceso a la carpeta, se pide; si no se puede, se deja en esta carpeta o en «Claude outputs».
-- La tarea de Windows «Archivo de Word de clase» (23:00 o al encender) guarda en `versiones\` los Word nuevos o cambiados de las tres webs, de «Claude outputs» y de Descargas, y pone arriba la última; no mueve ni borra nada. Para que pase ya: `C:\dev\originales\archivar_ahora.bat`.
+- La tarea de Windows «Archivo de Word de clase» (23:00 o al encender) guarda en `versiones\` los Word nuevos o cambiados de las tres webs, de «Claude outputs» y de Descargas, y pone arriba la última; no mueve ni borra nada. Para que pase ya: `C:\dev\instituto\originales\archivar_ahora.bat`.
 
 ## Cómo se publica
 - Claude hace él mismo el commit y el push a `main`: un commit claro por bloque, probado antes en escritorio y en móvil (400 px), en claro y en oscuro (animación: marcha, paro, doble clic, volver al índice), y revisado después en la web publicada. **Nunca subir zips ni .docx.**
@@ -179,7 +190,7 @@ Los PDF salen de un Word, que no se sube a GitHub pero **no se pierde**: está e
 **«cierre web»** (al acabar una sesión en la que se ha tocado algo):
 1. `git status`: nada sin subir; ni `.zip`, ni `.docx`, ni copias sueltas (`*-1.html`, PDF que no enlaza nadie). Si hay alguna, se pregunta qué hacer.
 2. ¿Decisión nueva del profesor, archivo, animación o test nuevo, o regla que cambia? Se escribe **en su sección**, en presente, **sustituyendo** lo que contradiga, sin fechas. Si va contra la norma o contra lo de siempre, «(lo pidió el profesor)», para que nadie lo «corrija». Si afecta a las tres webs, en las tres.
-3. Word nuevos o cambiados, guardados en `C:\dev\originales`.
+3. Word nuevos o cambiados, guardados en `C:\dev\instituto\originales`.
 4. `comprobar_web.py` sin errores; `AGENTS.md` sigue siendo solo el puntero.
 5. Si `CLAUDE.md` pasa de **64 KB** (`wc -c CLAUDE.md`), se avisa: toca «compacta los md».
 6. Commit (`CLAUDE.md: …` si solo cambian reglas) y push.
