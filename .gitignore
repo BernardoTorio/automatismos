@@ -1,3 +1,5 @@
 *.zip
 *.docx
 viejo_*
+.claude/settings.local.json
+CLAUDE.local.md
