@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La receta: la línea de un motor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ffffff; --bg:#EEF1F4; --ink:#1a1a1a; --muted:#56606b;
+  --fase:#D0191C; --neutro:#1F5FBF; --flow:#F2B400; --ok:#2E8B3E; --warn:#C0392B;
+  --panel:#ffffff; --line:#cfd6de; --btn:#ffffff;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#15191e; --ink:#eef1f4; --muted:#a9b3bd; --panel:#1f252c; --line:#36404b; --btn:#262d35; }
+}
+:root[data-theme="dark"]{ --bg:#15191e; --ink:#eef1f4; --muted:#a9b3bd; --panel:#1f252c; --line:#36404b; --btn:#262d35; }
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",Verdana,Arial,sans-serif;font-size:18px;line-height:1.45}
+main{max-width:1560px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:clamp(1.45rem,3vw,2.1rem);margin:0 0 4px;line-height:1.15}
+h2{font-size:1.1rem;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 16px;max-width:78ch}
+.sheet{background:var(--paper);border-radius:10px;border:1px solid var(--line);padding:8px;overflow-x:auto}
+.sheet svg{display:block;width:100%;height:auto;max-height:72vh;min-width:300px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.k{background:#FFF1C2;color:#1a1a1a;border-radius:4px;padding:0 4px;font-weight:700}
+
+/* barra superior */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:4px 0 10px;border-bottom:1px solid var(--line)}
+.tb-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.tbback{flex:none;display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-size:1rem;font-weight:700;background:transparent;white-space:nowrap}
+.tbback:hover,.themebtn:hover{border-color:#1F4E79}
+.crumbs{min-width:0;flex:1;overflow:hidden;white-space:nowrap;direction:rtl;text-align:left;font-size:.92rem;color:var(--muted)}
+.crumbs span.in{direction:ltr;unicode-bidi:bidi-override}
+.crumbs a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)}
+.crumbs .sep{margin:0 6px;opacity:.7}
+.crumbs b{color:var(--ink)}
+.themebtn{flex:none;width:42px;height:36px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:1.15rem;cursor:pointer;line-height:1;padding:0}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:12px}
+.ctl h3{font-size:1rem;margin:0 0 6px}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.row + .row{margin-top:8px}
+.val{text-align:center;font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.val small{display:block;font-size:.8rem;font-weight:400;color:var(--muted)}
+button{font:inherit;font-weight:700;border-radius:10px;border:2px solid var(--line);background:var(--btn);color:var(--ink);padding:10px 12px;cursor:pointer;user-select:none;-webkit-user-select:none}
+button:hover{border-color:#1F4E79}
+button:focus-visible{outline:3px solid var(--flow);outline-offset:2px}
+button.on{background:#1F4E79;color:#fff;border-color:#1F4E79}
+button.go{background:#2E8B3E;color:#fff;border-color:#2E8B3E}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;padding:9px 6px}
+.below{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:860px){.below{grid-template-columns:1fr}}
+.below .wide{grid-column:1 / -1}
+.below > *,.layout > *{min-width:0}
+.card h2{font-size:1.1rem;margin:0 0 8px}
+.card ul,.card ol{margin:6px 0 0;padding-left:22px}
+.card li{margin:4px 0}
+.now{border-left:6px solid var(--flow);font-size:1.06rem;min-height:7em}
+.now p{margin:0 0 8px}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--warn);font-weight:700}
+.howto{border-left:6px solid #1F4E79}
+.ojo{border-left:6px solid #C55A11}
+table.t{border-collapse:collapse;width:100%;font-size:.95rem;margin-top:6px}
+table.t th,table.t td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+table.t th{background:rgba(46,139,62,.14)}
+.foot{color:var(--muted);font-size:.9rem;margin-top:10px}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-family:inherit;font-size:.85em}
+.cb{border-width:3px;padding-top:0;overflow:hidden}
+.cb h3{margin:0 -16px 10px;padding:8px 16px;color:#fff}
+.cR{border-color:#D0191C}.cR h3{background:#D0191C}
+.cK{border-color:#1a1a1a}.cK h3{background:#1a1a1a}
+.cG{border-color:#1F4E79}.cG h3{background:#1F4E79}
+:root[data-theme="dark"] .cK{border-color:#8a939c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cK{border-color:#8a939c}}
+.cR .val{color:#D0191C}
+:root[data-theme="dark"] .cR .val{color:#ff6b6b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cR .val{color:#ff6b6b}}
+.cR .val small{color:var(--muted)}
+.picks{display:flex;gap:6px;flex-wrap:wrap}
+.picks button{flex:1;min-width:64px;padding:8px 6px}
+.lbl{font-family:"Atkinson Hyperlegible",Verdana,sans-serif}
+#svg .node{cursor:pointer;outline:none}
+#svg .node:focus-visible .nb{stroke:#F2B400;stroke-width:5}
+#svg rect.node:focus-visible{stroke:#F2B400;stroke-width:4}
+.hide{display:none !important}
+.sumline{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:rgba(31,78,121,.10);font-size:.98rem}
+
+/* --- tira del tema, veredicto bajo el dibujo, móvil y contraste --- */
+.t6nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px}
+.t6nav a{text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:10px;font-weight:700;background:var(--btn);min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 12px}
+.t6nav a:hover{border-color:#1F4E79}
+.t6nav .where{flex:1;text-align:center;font-weight:700;color:var(--muted);font-size:.95rem}
+.t6nav .steps{flex-basis:100%;display:flex;gap:6px}
+.t6nav .steps a{flex:1;min-width:0;padding:0 2px;font-size:.95rem}
+.t6nav .steps a.cur{background:#1F4E79;border-color:#1F4E79;color:#fff}
+.t6nav a.off{visibility:hidden}
+.t6nav .steps a.seen::after{content:"✓";margin-left:3px;font-size:.78em;color:var(--ok)}
+.t6nav .steps a.cur.seen::after{color:#fff}
+@media (max-width:460px){.t6nav .steps{gap:4px}.t6nav .steps a{font-size:.85rem;padding:0 1px}.t6nav .steps a.seen{position:relative}.t6nav .steps a.seen::after{position:absolute;top:1px;right:2px;margin:0;font-size:.62em}}
+.serve{margin:-8px 0 14px;color:var(--muted);font-size:.95rem}
+.nextbig{display:flex;align-items:center;justify-content:center;margin:18px 0 0;padding:16px;border-radius:12px;background:#1F4E79;color:#fff;font-weight:700;font-size:1.1rem;text-decoration:none;text-align:center}
+.nextbig:hover{background:#163a5c}
+.verd{margin:6px 6px 2px;font-weight:700;font-size:.98rem;line-height:1.25;color:#1a1a1a;min-height:1.3em}
+.tbback,.themebtn{height:44px}.themebtn{width:44px}
+button,select{min-height:44px}
+button:disabled{opacity:.45;cursor:default}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ok:#6fd98a;--warn:#ff8a7a}}
+:root[data-theme="dark"]{--ok:#6fd98a;--warn:#ff8a7a}
+@media (max-width:620px){.crumbs{display:none}}
+@media (max-width:900px){.stick{position:sticky;top:0;z-index:6;box-shadow:0 6px 14px rgba(0,0,0,.22)}.stick #svg{max-height:46vh}}
+</style>
+</head>
+<body>
+<main>
+  <header class="topbar"><div class="tb-left"><a class="tbback" href="index.html#ejercicios" title="Volver al índice (tecla Esc)">← Volver al índice</a><nav class="crumbs" aria-label="Dónde estás"><span class="in"><a href="index.html">Automatismos</a><span class="sep">›</span><a href="index.html#ejercicios">Ejercicios</a><span class="sep">›</span><a href="index.html#ejercicios">Tema 6</a><span class="sep">›</span><b>T6.12 La receta: la línea de un motor</b></span></nav></div><button id="themeBtn" class="themebtn" type="button" aria-label="Cambiar modo claro u oscuro">🌙</button></header>
+  <nav class="t6nav" aria-label="Animaciones del Tema 6"><a class="arr" href="cuadro_motores.html" aria-label="Anterior: T6.10 Un cuadro con varios motores">‹ T6.10</a><span class="where">Tema 6 · 7 de 7</span><a class="arr" href="index.html#ejercicios" aria-label="Volver a los ejercicios">Fin ›</a><div class="steps"><a href="intensidad_calor.html" title="La intensidad calienta los cables">T6.4</a><a href="regla_ib_in_iz.html" title="La regla de oro">T6.5</a><a href="curvas_disparo.html" title="Las curvas de disparo">T6.6</a><a href="arranque_curvas.html" title="El arranque sobre las curvas">T6.7</a><a href="proteger_motor.html" title="Térmico y guardamotor">T6.8</a><a href="cuadro_motores.html" title="Un cuadro con varios motores">T6.10</a><a href="linea_motor.html" class="cur" aria-current="page" title="La receta: la línea de un motor">T6.12</a></div></nav>
+  <h1>T6.12 La receta: la línea de un motor</h1>
+  <p class="sub">El resumen del tema en una receta. Primero la <b>línea</b>: corriente, cable y calibre. Después se le añaden la <b>curva</b> y el <b>relé térmico</b>. Ve paso a paso y mira cómo se rellena la línea.</p>
+  <p class="serve">Te sirve para los ejercicios <b>5, 8, 10, 11, 15, 16, 17 y 18</b>.</p>
+
+  <div class="layout">
+    <div class="sheet stick" aria-label="La receta en un diagrama y la línea del motor">
+      <svg id="svg" viewBox="0 0 900 540" role="img" aria-label="Diagrama de la receta y línea del motor con -Q1, cable, -KM1, -F1 y -M1"></svg>
+      <p class="verd" id="verd" aria-live="polite"></p>
+    </div>
+    <div class="side">
+      <div class="card ctl cb cG">
+        <h3>Los pasos</h3>
+        <div class="row"><button id="bPrev" aria-label="Paso anterior">◀</button><div class="val" id="vStep"></div><button id="bNext" aria-label="Paso siguiente">▶</button></div>
+        <div class="seg" style="margin-top:8px"><button id="bFirst">Desde el principio</button><button id="bAll" class="go">Ver todo</button></div>
+      </div>
+      <div class="card ctl cb cR">
+        <h3>1 · El motor</h3>
+        <div class="row"><button id="mDown" aria-label="Motor más pequeño">◀</button><div class="val" id="vMot"></div><button id="mUp" aria-label="Motor más grande">▶</button></div>
+        <p class="foot" style="margin:6px 0 0">Red de 400 V. Los pequeños van en estrella y los grandes, en triángulo.</p>
+      </div>
+      <div class="card ctl">
+        <h3>2 · El arranque</h3>
+        <div class="row"><button id="vDown" aria-label="Menos veces">◀</button><div class="val" id="vVec"></div><button id="vUp" aria-label="Más veces">▶</button></div>
+        <div class="row"><button id="dDown" aria-label="Arranque más corto">◀</button><div class="val" id="vDur"></div><button id="dUp" aria-label="Arranque más largo">▶</button></div>
+      </div>
+      <div class="card ctl">
+        <h3>3 · ¿Qué te da el enunciado?</h3>
+        <div class="seg" role="group" aria-label="Qué te impone el enunciado"><button id="eNada" class="on">Nada</button><button id="eCurva">La curva</button><button id="eCal">El calibre</button></div>
+        <div class="row" id="fRow" style="margin-top:8px"><button id="fDown" aria-label="Anterior">◀</button><div class="val" id="vForce"></div><button id="fUp" aria-label="Siguiente">▶</button></div>
+      </div>
+      <div class="card ctl" id="pickCard">
+        <h3>Calibre: vale cualquiera de estos</h3>
+        <div class="picks" id="picks"></div>
+        <p class="foot" style="margin:6px 0 0">Todos cumplen la regla de oro. Prueba otro: a veces cambia la curva.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="below">
+    <div class="card now wide" aria-live="polite"><h2>Qué está pasando</h2><div id="now"></div></div>
+    <div class="card howto">
+      <h2>Para qué sirve</h2>
+      <p style="margin:0">Es la receta para dimensionar la línea de un motor: <b>corriente → cable → protección</b>. El cable se elige por lo que pide el motor y el magnetotérmico, por lo que aguanta el cable. Después se le añaden la <b>curva</b> (para que el motor arranque) y el <b>relé térmico</b> (para proteger el motor).</p>
+      <p style="margin:8px 0 0">El térmico no cambia ni el cable ni el calibre: se puede hacer en cualquier momento. En los apuntes (6.12) va en el paso 2.</p>
+    </div>
+    <div class="card ojo">
+      <h2>Si el enunciado te da algo hecho</h2>
+      <ul>
+        <li><b>Te dan la curva</b> («con curva C»): no se prueban las otras. Si no arranca, se <b>sube el calibre</b> hasta que arranque, y después el cable, para que siga cumpliendo I<sub>n</sub> ≤ I<sub>z</sub>.</li>
+        <li><b>Te dan el calibre</b> («está protegido con uno de 50 A»): primero se mira que no sea menor que I<sub>B</sub>. El <b>cable se elige por el calibre</b> (I<sub>z</sub> ≥ I<sub>n</sub>), no por I<sub>B</sub>.</li>
+      </ul>
+      <p style="margin:8px 0 0">La receta es la misma: solo te saltas lo que ya te dan.</p>
+    </div>
+    <div class="card wide">
+      <h2>La receta en una tabla</h2>
+      <div style="overflow-x:auto"><table class="t">
+        <tr><th>Paso</th><th>Qué haces</th><th>Si no sale</th></tr>
+        <tr><td><b>1 · Corriente</b> (I<sub>B</sub>)</td><td>Placa: la caja de cómo se conecta (Y o Δ). Es la que pone 400 V.</td><td>—</td></tr>
+        <tr><td><b>2 · Cable</b> (I<sub>z</sub>)</td><td>El más fino que aguante I<sub>B</sub> (I<sub>z</sub> ≥ I<sub>B</sub>).</td><td>—</td></tr>
+        <tr><td><b>3 · Calibre</b> (I<sub>n</sub>)</td><td>Cualquiera entre I<sub>B</sub> e I<sub>z</sub> (regla de oro). Todos igual de buenos.</td><td>Si no cabe ninguno, <b>se sube un tramo el cable</b> y se vuelve a intentar.</td></tr>
+        <tr><td><b>4 · Curva</b></td><td>Pico de arranque / calibre. Primero la B (menos de 3), luego la C (menos de 5), luego la D (menos de 10). Y el arranque, más corto que el tiempo mínimo.</td><td>Si no arranca con ninguna, <b>se sube el calibre</b> (y el cable, si hace falta).</td></tr>
+        <tr><td><b>5 · Relé térmico</b></td><td>El rango que contiene I<sub>B</sub>. Ruleta en I<sub>B</sub>.</td><td>—</td></tr>
+        <tr><td><b>6 · Comprobar</b></td><td>I<sub>B</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub>.</td><td>—</td></tr>
+      </table></div>
+    </div>
+    <div class="card wide">
+      <h2>Cómo funciona esta animación</h2>
+      <ul>
+        <li>Pasa los pasos con <b>◀ ▶</b> o con las flechas del teclado <kbd>←</kbd> <kbd>→</kbd>. <b>Ver todo</b> enseña la receta terminada.</li>
+        <li><b>Toca una caja del diagrama</b> (o un aparato de la línea) para ir a ese paso.</li>
+        <li>Cambia el <b>motor</b> (también con <kbd>↑</kbd> <kbd>↓</kbd>) y el <b>arranque</b>. Prueba el de 11 kW o el de 15 kW: el cable se queda corto y hay que subirlo.</li>
+        <li>En <b>¿Qué te da el enunciado?</b> puedes imponer una curva o un calibre, como en los ejercicios 8, 11 y 18.</li>
+        <li>En la línea de la derecha se va rellenando lo que llevas: <b>-Q1</b> (calibre y curva), el cable, <b>-F1</b> (el térmico) y la placa de <b>-M1</b>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <a class="nextbig" id="nextbig" href="index.html#ejercicios">Has llegado al final del Tema 6 · Volver a los ejercicios →</a>
+
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i);};
+var NS='http://www.w3.org/2000/svg';
+// placas (las once del tema): kW, [V,I] en Δ, [V,I] en Y. Red de 400 V: los de 230/400 V en Y; los de 400/690 V en Δ
+var P=[['0,75',[230,3.2],[400,1.85]],['1,5',[230,6.0],[400,3.5]],['2,2',[230,8.4],[400,4.85]],['3',[230,11.0],[400,6.4]],['4',[230,14.3],[400,8.3]],
+       ['5,5',[400,11],[690,6.4]],['7,5',[400,14.8],[690,8.6]],['11',[400,21.5],[690,12.4]],['15',[400,28.5],[690,16.5]],['18,5',[400,35],[690,20.2]],['22',[400,41],[690,23.7]]];
+var MOT=P.map(function(p){ var y=p[2][0]===400; return {kw:p[0],c:y?'Y':'D',use:y?p[2]:p[1],dl:p[1],yy:p[2],ib:y?p[2][1]:p[1][1]}; });
+var CAL=[6,10,16,20,25,32,40,50,63,80,100,125,160];
+var CAB=[[1.5,16.5],[2.5,23],[4,31],[6,40],[10,54],[16,73],[25,95],[35,119],[50,145],[70,185]];
+var TERM=[[0.63,1],[1,1.6],[1.6,2.5],[2.5,4],[4,6],[6,9],[9,13],[13,18],[18,25],[25,32],[32,40],[40,50],[50,65],[65,80]];
+var TX=[2,3,4,5,7,10,15,20], TMIN=[20,4,2,1.2,0.6,0.3,0.15,0.1];
+var LIM={B:3,C:5,D:10}, MAG={B:5,C:10,D:20}, CURVAS=['B','C','D'];
+var VEC=[5,6,7,8,9,10,11,12], DUR=[0.2,0.3,0.4,0.5,1];
+var st={m:5,v:1,d:3,mode:'libre',fc:1,fq:2,pick:0,step:0};
+var TR=null; // la receta calculada: lista de pasos
+
+function f(x,d){ if(d===undefined) d=(Math.abs(x-Math.round(x))<1e-9?0:(x>=100?0:(x>=10?1:2))); var s=x.toFixed(d); if(s.indexOf('.')>=0) s=s.replace(/0+$/,'').replace(/\.$/,''); return s.replace('.',','); }
+function yy(a){ return a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:String(a[0]); }
+function caja(c){ return c==='D'?'Δ':'Y'; }
+function conx(c){ return c==='D'?'triángulo (Δ)':'estrella (Y)'; }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function cabIdx(I){ var i=CAB.findIndex(function(c){return c[1]>=I;}); return i<0?CAB.length-1:i; }
+// ¿arranca con esta curva? x = veces del calibre, t = lo que dura el arranque
+function prueba(cv,x,t){
+  if(x>=LIM[cv]) return {ok:false,zona:x>=MAG[cv]?'Zona magnética':'Zona dudosa'};
+  var col=TX.find(function(c){return c>=x-1e-9;}), tm=TMIN[TX.indexOf(col)];
+  return {ok:t<tm,zona:'Zona térmica',col:col,tm:tm,poco:x<2,nada:x<1.13};
+}
+function arranca(lista,ib,k,t,In){ return lista.some(function(cv){return prueba(cv,k*ib/In,t).ok;}); }
+
+// ------------------------------------------------ la receta, paso a paso
+function receta(){
+  var mo=MOT[st.m], ib=mo.ib, k=VEC[st.v], t=DUR[st.d], pk=k*ib, ev=[];
+  var V={L:{}}; // lo que lleva escrito cada caja del diagrama y la línea
+  function add(n,hl,h,v){ ev.push({n:n,hl:hl,h:h,v:v,V:clone(V)}); }
+  var other=mo.c==='D'?mo.yy:mo.dl;
+  // 1 · corriente
+  V.I={t:'Placa, caja '+caja(mo.c)+' '+mo.use[0]+' V – '+f(ib)+' A → IB = '+f(ib)+' A',s:'IB = '+f(ib)+' A',st:'ok'}; V.L.ib=ib;
+  add('I','M','<p><b>Paso 1 · La corriente.</b> El motor de '+mo.kw+' kW se conecta en <b>'+conx(mo.c)+'</b>: se lee la caja '+caja(mo.c)+' de la placa, <b>'+mo.use[0]+' V – '+f(ib)+' A</b>. Es lo que pide el motor: <span class="k">I<sub>B</sub> = '+f(ib)+' A</span>.</p><p>La otra caja ('+caja(mo.c==='D'?'Y':'D')+' '+other[0]+' V – '+f(other[1])+' A) es para otra red: no se usa. Fíjate en que la buena es la que pone 400 V.</p>',
+      'I<sub>B</sub> = '+f(ib)+' A (caja '+caja(mo.c)+')');
+  var lista=st.mode==='curva'?[CURVAS[st.fc]]:CURVAS, ci, qi;
+
+  function curvas(){ // paso 4: prueba las curvas en orden; devuelve la buena o null
+    var In=CAL[qi], x=pk/In; V.K={t:'',s:'',st:'',pills:{}};
+    for(var j=0;j<lista.length;j++){
+      var cv=lista[j], r=prueba(cv,x,t), h='<p><b>Paso 4 · La curva'+(st.mode==='curva'?' (te la dan: la '+cv+')':'')+'.</b> ';
+      if(j===0) h+='Pico de arranque: '+k+' · '+f(ib)+' = <b>'+f(pk)+' A</b>. Veces del calibre: '+f(pk)+' / '+In+' = <b>'+f(x,2)+'</b>.</p><p>';
+      h+='<b>Curva '+cv+'</b>: su parte magnética empieza en <b>'+LIM[cv]+' veces</b>. ';
+      if(!r.ok&&r.zona!=='Zona térmica') h+=f(x,2)+' no es menos de '+LIM[cv]+': cae en la «'+r.zona+'». '+(r.zona==='Zona dudosa'?'Puede saltar al arrancar':'Salta al arrancar')+'. <span class="bad">No vale ✘</span>';
+      else if(r.nada) h+=f(x,2)+' no llega a 1,13 veces: con el pico no salta nunca. <span class="ok">Arranca ✔</span>';
+      else h+=f(x,2)+' es menos de '+LIM[cv]+': «Zona térmica». '+(r.poco?'Menos de 2 veces: tarda mucho, de 20 s a 1 hora.':'Columna de '+r.col+' veces: tiempo mínimo <b>'+f(r.tm)+' s</b>.')+' El arranque dura '+f(t)+' s: '+(r.ok?'menos. <span class="ok">Arranca ✔</span>':'no es menos. <span class="bad">Puede saltar antes de que acabe el arranque ✘</span>');
+      if(r.ok) h+=(st.mode==='curva'?'':(cv==='B'?' Es la más pequeña: se queda la B.':' Se queda la '+cv+': la más pequeña con la que arranca.'));
+      h+='</p>';
+      V.K.pills[cv]=r.ok?'ok':'bad'; V.K.st=r.ok?'ok':(j===lista.length-1?'bad':''); V.K.s=lista.map(function(c){return c+(V.K.pills[c]?(V.K.pills[c]==='ok'?' ✔':' ✘'):'');}).join('  ');
+      if(r.ok){ V.L.cv=cv; V.K.t='Curva '+cv+': '+f(x,2)+' veces, arranca'; }
+      add('K','Q1',h,'Curva '+cv+': '+f(x,2)+' veces → '+(r.ok?'arranca ✔':'no vale ✘'));
+      if(r.ok) return cv;
+    }
+    return null;
+  }
+  function termico(){
+    var th=TERM.find(function(r){return r[0]<=ib&&ib<=r[1];});
+    V.T={t:'Rango '+f(th[0])+'-'+f(th[1])+' A · ruleta en '+f(ib)+' A',s:f(th[0])+'-'+f(th[1])+' A a '+f(ib)+' A',st:'ok'}; V.L.th=th;
+    add('T','F1','<p><b>Paso 5 · El relé térmico.</b> Es otro añadido, como la curva: <b>no cambia ni el cable ni el calibre</b>. Se elige por el motor: el rango que contiene '+f(ib)+' A es el de <b>'+f(th[0])+'-'+f(th[1])+' A</b>, y la ruleta se pone en <b>'+f(ib)+' A</b>, la de la placa.</p><p>Él es quien protege al motor de las sobrecargas. El magnetotérmico protege el cable.</p>',
+        'Térmico '+f(th[0])+'-'+f(th[1])+' A, ruleta en '+f(ib)+' A');
+  }
+  function final(){
+    var In=CAL[qi], Iz=CAB[ci][1], ok=ib<=In&&In<=Iz;
+    V.OK={t:f(ib)+' ≤ '+In+' ≤ '+f(Iz)+(ok?'  ✔':'  ✘'),s:f(ib)+' ≤ '+In+' ≤ '+f(Iz)+(ok?' ✔':' ✘'),st:ok?'ok':'bad'};
+    var res='-Q1 de <b>'+In+' A curva '+V.L.cv+'</b>, cable de <b>'+f(CAB[ci][0])+' mm²</b> y térmico de <b>'+f(V.L.th[0])+'-'+f(V.L.th[1])+' A</b> con la ruleta en <b>'+f(ib)+' A</b>.';
+    add('OK','all','<p><b>Paso 6 · Comprobación.</b> I<sub>B</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub>: <b>'+f(ib)+' ≤ '+In+' ≤ '+f(Iz)+'</b> <span class="ok">✔</span></p><p class="sumline"><b>Resultado:</b> '+res+'</p>',
+        'Línea: -Q1 '+In+' A curva '+V.L.cv+' · '+f(CAB[ci][0])+' mm² · -F1 '+f(V.L.th[0])+'-'+f(V.L.th[1])+' A a '+f(ib)+' A');
+  }
+  function fin(msg,v){ V.OK={t:'Con esto no vale ✘',s:'no vale ✘',st:'bad'}; add('OK','all',msg,v); }
+
+  if(st.mode==='calibre'){
+    // ---------- te dan el calibre
+    qi=st.fq; var In=CAL[qi];
+    if(In<ib){
+      V.QF={t:'-Q1 de '+In+' A: es menor que IB ✘',s:In+' A < IB ✘',st:'bad'}; V.L.q=In;
+      add('QF','Q1','<p><b>Paso 2 · El calibre: te lo dan.</b> Es de <b>'+In+' A</b>, pero el motor pide <b>'+f(ib)+' A</b>. I<sub>B</sub> ≤ I<sub>n</sub> no se cumple: <span class="bad">saltaría en el funcionamiento normal del motor ✘</span></p>','-Q1 de '+In+' A: menor que I<sub>B</sub> ✘');
+      fin('<p><b>Esa línea no vale.</b> Con un magnetotérmico más pequeño que lo que pide el motor no hay nada que hacer: la respuesta es que <b>no vale</b> y que hay que subir el calibre.</p>','Con -Q1 de '+In+' A la línea no vale ✘');
+      return ev;
+    }
+    V.QF={t:'-Q1 de '+In+' A ≥ IB = '+f(ib)+' A ✔',s:In+' A ≥ IB ✔',st:'ok'}; V.L.q=In;
+    add('QF','Q1','<p><b>Paso 2 · El calibre: te lo dan.</b> Es de <b>'+In+' A</b>. Primero se mira que no sea menor que lo que pide el motor: '+In+' ≥ '+f(ib)+' <span class="ok">✔</span>. Ya no hay que buscar calibre.</p>','-Q1 de '+In+' A (te lo dan) ✔');
+    ci=cabIdx(In); var cIB=cabIdx(ib);
+    V.C={t:f(CAB[ci][0])+' mm² · aguanta '+f(CAB[ci][1])+' A',s:f(CAB[ci][0])+' mm² ('+f(CAB[ci][1])+' A)',st:'ok'}; V.L.cab=CAB[ci];
+    add('C','cab','<p><b>Paso 3 · El cable, por el calibre.</b> Como el calibre ya está puesto, el cable tiene que aguantar <b>'+In+' A</b> (I<sub>n</sub> ≤ I<sub>z</sub>): el más fino es el de <b>'+f(CAB[ci][0])+' mm²</b> (I<sub>z</sub> = '+f(CAB[ci][1])+' A).</p>'+(ci>cIB?'<p>Fíjate: para '+f(ib)+' A bastaba uno de '+f(CAB[cIB][0])+' mm², pero con un magnetotérmico de '+In+' A ese cable se podría calentar sin que salte nada.</p>':''),
+        'Cable de '+f(CAB[ci][0])+' mm² (aguanta '+f(CAB[ci][1])+' A)');
+    if(!curvas()){ fin('<p><b>Con -Q1 de '+In+' A no arranca con ninguna curva.</b> Si el ejercicio te deja cambiarlo, se sube el calibre (y el cable). Si no, la respuesta es que <b>con ese calibre el motor no arranca</b>.</p>','Con '+In+' A no arranca con ninguna curva ✘'); return ev; }
+    termico(); final(); return ev;
+  }
+
+  // ---------- receta normal (o con la curva impuesta)
+  ci=cabIdx(ib);
+  V.C={t:f(CAB[ci][0])+' mm² · aguanta '+f(CAB[ci][1])+' A',s:f(CAB[ci][0])+' mm² ('+f(CAB[ci][1])+' A)',st:'ok'}; V.L.cab=CAB[ci];
+  add('C','cab','<p><b>Paso 2 · El cable.</b> El más fino que aguanta '+f(ib)+' A: <b>'+f(CAB[ci][0])+' mm²</b>. Ese cable lleva su <span class="k">I<sub>z</sub> = '+f(CAB[ci][1])+' A</span>: lo que aguanta sin calentarse de más.</p>',
+      'Cable de '+f(CAB[ci][0])+' mm² (aguanta '+f(CAB[ci][1])+' A)');
+  var primera=true, vueltas=0;
+  while(vueltas++<40){
+    var Iz=CAB[ci][1];
+    if(primera){
+      var vale=CAL.filter(function(c){return c>=ib&&c<=Iz;});
+      if(!vale.length){
+        V.QQ={t:'Entre '+f(ib)+' y '+f(Iz)+' A: no cabe ninguno',s:'no ✘',st:'bad'};
+        var lo=CAL.filter(function(c){return c<ib;}).pop(), hi=CAL.find(function(c){return c>=ib;});
+        add('QQ','cab','<p><b>¿Cabe un calibre entre '+f(ib)+' y '+f(Iz)+' A?</b> '+(lo?'El de '+lo+' A no llega a lo que pide el motor y el':'El')+' de '+hi+' A ya pasa de lo que aguanta el cable. <span class="bad">No cabe ninguno ✘</span></p>','Entre '+f(ib)+' y '+f(Iz)+' A no cabe ningún calibre ✘');
+        var c0=CAB[ci][0]; ci++;
+        V.UPC={t:f(c0)+' → '+f(CAB[ci][0])+' mm²',st:'ok'}; V.C={t:f(CAB[ci][0])+' mm² · aguanta '+f(CAB[ci][1])+' A',s:f(CAB[ci][0])+' mm² ('+f(CAB[ci][1])+' A)',st:'ok'}; V.L.cab=CAB[ci]; V.QQ={t:'Se vuelve a mirar con el cable nuevo',s:'otra vez',st:''};
+        add('UPC','cab','<p><b>Se sube un tramo el cable:</b> de '+f(c0)+' a <b>'+f(CAB[ci][0])+' mm²</b>. Ahora aguanta <b>'+f(CAB[ci][1])+' A</b>, una I<sub>z</sub> mayor, y se vuelve a intentar.</p>','Se sube el cable a '+f(CAB[ci][0])+' mm² (aguanta '+f(CAB[ci][1])+' A)');
+        continue;
+      }
+      V.QQ={t:'Entre '+f(ib)+' y '+f(Iz)+' A: '+yy(vale)+' A',s:'sí: '+yy(vale),st:'ok'};
+      add('QQ','cab','<p><b>¿Cabe un calibre entre '+f(ib)+' y '+f(Iz)+' A?</b> <span class="ok">Sí ✔</span> '+(vale.length>1?'Valen los de <b>'+yy(vale)+' A</b>: todos igual de buenos.':'Solo cabe el de <b>'+vale[0]+' A</b>.')+'</p>','Valen '+yy(vale)+' A');
+      st.pick=Math.min(st.pick,vale.length-1); qi=CAL.indexOf(vale[st.pick]); TR_vale=vale;
+      V.Q={t:CAL[qi]+' A'+(vale.length>1?' (valían '+yy(vale)+')':''),s:CAL[qi]+' A',st:'ok'}; V.L.q=CAL[qi];
+      add('Q','Q1','<p><b>Paso 3 · El calibre.</b> Vale cualquiera entre I<sub>B</sub> e I<sub>z</sub>. '+(vale.length>1?'Aquí, el de <b>'+CAL[qi]+' A</b> (puedes elegir otro a la derecha). ':'Solo cabe el de <b>'+CAL[qi]+' A</b>. ')+'Así se cumple la regla de oro: <b>'+f(ib)+' ≤ '+CAL[qi]+' ≤ '+f(Iz)+'</b>.</p><p>Con esto la línea ya está: corriente, cable y protección. Ahora se le añaden la curva y el térmico.</p>',
+          'Calibre de '+CAL[qi]+' A ('+f(ib)+' ≤ '+CAL[qi]+' ≤ '+f(Iz)+')');
+      primera=false;
+    } else {
+      // venimos de subir el calibre: ¿cabe en el cable?
+      if(CAL[qi]>Iz){
+        V.QQ={t:CAL[qi]+' A pasa de Iz = '+f(Iz)+' A',s:'no ✘',st:'bad'};
+        add('QQ','cab','<p><b>¿Cabe el calibre de '+CAL[qi]+' A en el cable de '+f(CAB[ci][0])+' mm²?</b> Aguanta '+f(Iz)+' A: '+CAL[qi]+' &gt; '+f(Iz)+'. I<sub>n</sub> ≤ I<sub>z</sub> no se cumple <span class="bad">✘</span></p>','El de '+CAL[qi]+' A no cabe en '+f(CAB[ci][0])+' mm² ✘');
+        var c1=CAB[ci][0], c2=ci; ci=cabIdx(CAL[qi]);
+        V.UPC={t:f(c1)+' → '+f(CAB[ci][0])+' mm²',st:'ok'}; V.C={t:f(CAB[ci][0])+' mm² · aguanta '+f(CAB[ci][1])+' A',s:f(CAB[ci][0])+' mm² ('+f(CAB[ci][1])+' A)',st:'ok'}; V.L.cab=CAB[ci]; V.QQ={t:'Se vuelve a mirar con el cable nuevo',s:'otra vez',st:''};
+        add('UPC','cab','<p><b>Se sube el cable</b> hasta el más fino que aguante '+CAL[qi]+' A: de '+f(c1)+' a <b>'+f(CAB[ci][0])+' mm²</b> (aguanta '+f(CAB[ci][1])+' A)'+(ci-c2>1?', '+(ci-c2)+' tramos':'')+'. Y se vuelve a mirar.</p>','Se sube el cable a '+f(CAB[ci][0])+' mm² (aguanta '+f(CAB[ci][1])+' A)');
+        continue;
+      }
+      V.QQ={t:CAL[qi]+' A ≤ Iz = '+f(Iz)+' A',s:'sí ✔',st:'ok'};
+      add('QQ','cab','<p><b>¿Cabe el calibre de '+CAL[qi]+' A en el cable de '+f(CAB[ci][0])+' mm²?</b> Aguanta '+f(Iz)+' A: <span class="ok">sí ✔</span> Se vuelve a probar la curva con el calibre nuevo.</p>','El de '+CAL[qi]+' A cabe en '+f(CAB[ci][0])+' mm² ✔');
+    }
+    if(curvas()) break;
+    // ninguna curva: se sube el calibre hasta el primero con el que arranca
+    var q0=CAL[qi], nq=-1;
+    for(var j=qi+1;j<CAL.length;j++){ if(arranca(lista,ib,k,t,CAL[j])){ nq=j; break; } }
+    if(nq<0){ fin('<p><b>No arranca ni con el calibre más grande de la tabla.</b> Este motor necesita otra forma de arrancar.</p>','No arranca con ningún calibre ✘'); return ev; }
+    qi=nq; var x2=pk/CAL[qi];
+    V.UPQ={t:q0+' → '+CAL[qi]+' A',st:'ok'}; V.Q={t:CAL[qi]+' A (subido para que arranque)',s:CAL[qi]+' A',st:'ok'}; V.L.q=CAL[qi]; V.K={t:'…',s:'',st:'',pills:{}}; V.QQ={t:'Se vuelve a mirar con el calibre nuevo',s:'otra vez',st:''}; delete V.L.cv;
+    add('UPQ','Q1','<p><b>Con '+q0+' A no arranca'+(lista.length>1?' con ninguna curva':' con la curva '+lista[0])+'.</b> Se sube el calibre. Con un calibre más grande, el pico es menos veces su calibre.</p><p>El primero con el que arranca es el de <b>'+CAL[qi]+' A</b>: '+f(pk)+' / '+CAL[qi]+' = '+f(x2,2)+' veces. Ahora hay que mirar si cabe en el cable.</p>',
+        'Se sube el calibre a '+CAL[qi]+' A');
+  }
+  termico(); final();
+  return ev;
+}
+var TR_vale=[];
+
+// ------------------------------------------------ dibujo
+function el(tag,a,txt){ var e=document.createElementNS(NS,tag); for(var k in a) e.setAttribute(k,a[k]); if(txt!==undefined) e.textContent=txt; return e; }
+var K='#1a1a1a', MUT='#56606b', GR='#8a939c', OKC='#2E8B3E', BAD='#C0392B', YEL='#F2B400';
+function draw(){
+  TR=receta(); if(st.step>TR.length-1) st.step=TR.length-1; if(st.step<0) st.step=0;
+  var E=TR[st.step], V=E.V, svg=$('svg'); while(svg.firstChild) svg.removeChild(svg.firstChild);
+  var nar=svg.parentNode.clientWidth<620, cal=st.mode==='calibre';
+  var rows=cal?['I','QF','C','K','T','OK']:['I','C','QQ','Q','K','T','OK'];
+  var seen={}; for(var i=0;i<=st.step;i++) seen[TR[i].n]=true;
+  var first={}; TR.forEach(function(e,i){ if(first[e.n]===undefined) first[e.n]=i; });
+  function go(n){ if(first[n]!==undefined){ st.step=first[n]; draw(); } }
+  function node(n,g,label){ g.setAttribute('class','node'); if(first[n]!==undefined){ g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label',label); g.addEventListener('click',function(){go(n);}); g.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(n);} }); } svg.appendChild(g); return g; }
+  function look(n){ var cur=E.n===n, s=seen[n]; return {fill:cur?'#FFF6D6':(s?'#ffffff':'#f3f5f7'),stroke:cur?YEL:(s?K:'#c3cbd3'),sw:cur?4:(s?2:1.5),ink:s?K:GR}; }
+  function vcol(o){ return !o?MUT:(o.st==='ok'?OKC:(o.st==='bad'?BAD:K)); }
+  var TT=cal?{I:'1 · Corriente del motor (IB)',QF:'2 · Calibre: te lo dan',C:'3 · Cable: el más fino con Iz ≥ In',K:'4 · Curva: B, luego C, luego D',T:'5 · Relé térmico',OK:'6 · Comprobar: IB ≤ In ≤ Iz'}
+             :{I:'1 · Corriente del motor (IB)',C:'2 · Cable: el más fino con Iz ≥ IB',QQ:'¿Cabe un calibre entre IB e Iz?',Q:'3 · Calibre del magnetotérmico (In)',K:st.mode==='curva'?'4 · Curva: te dan la '+CURVAS[st.fc]:'4 · Curva: B, luego C, luego D',T:'5 · Relé térmico',OK:'6 · Comprobar: IB ≤ In ≤ Iz'};
+  var TS=cal?{I:'1 · Corriente',QF:'2 · Te dan',C:'3 · Cable',K:'4 · Curva',T:'5 · Térmico',OK:'6 · Regla'}
+            :{I:'1 · Corriente',C:'2 · Cable',QQ:'¿Calibre entre IB e Iz?',Q:'3 · Calibre',K:st.mode==='curva'?'4 · Curva '+CURVAS[st.fc]:'4 · Curva',T:'5 · Térmico',OK:'6 · Regla'};
+  function arrow(x1,y1,x2,y2,on,lab,lx,ly){
+    svg.appendChild(el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:on?K:'#c3cbd3','stroke-width':2}));
+    var a=Math.atan2(y2-y1,x2-x1), s=8;
+    svg.appendChild(el('path',{d:'M'+x2+' '+y2+' L'+(x2-s*Math.cos(a-0.45))+' '+(y2-s*Math.sin(a-0.45))+' L'+(x2-s*Math.cos(a+0.45))+' '+(y2-s*Math.sin(a+0.45))+' Z',fill:on?K:'#c3cbd3'}));
+    if(lab) svg.appendChild(el('text',{x:lx,y:ly,'font-size':13,'font-weight':700,'class':'lbl',fill:on?K:GR,'text-anchor':'middle'},lab));
+  }
+  function poly(pts,lk){ return el('path',{d:'M'+pts.map(function(p){return p.join(' ');}).join(' L')+' Z',fill:lk.fill,stroke:lk.stroke,'stroke-width':lk.sw,'class':'nb'}); }
+  function pills(g,x,y,lk){
+    var P=(V.K&&V.K.pills)||{}, lst=st.mode==='curva'?[CURVAS[st.fc]]:CURVAS;
+    lst.forEach(function(cv,j){ var s=P[cv], c=s==='ok'?OKC:(s==='bad'?BAD:'#c3cbd3');
+      g.appendChild(el('rect',{x:x+j*58,y:y-15,width:52,height:21,rx:10,fill:s?c:'#fff',stroke:c,'stroke-width':1.5}));
+      g.appendChild(el('text',{x:x+j*58+26,y:y,'text-anchor':'middle','font-size':14,'font-weight':700,'class':'lbl',fill:s?'#fff':GR},cv+(s==='ok'?' ✔':(s==='bad'?' ✘':'')))); });
+  }
+
+  if(!nar){
+    // ===== ancho: diagrama a la izquierda, la línea a la derecha
+    svg.setAttribute('viewBox','0 0 900 540');
+    svg.appendChild(el('text',{x:300,y:18,'text-anchor':'middle','font-size':15,'font-weight':700,'class':'lbl',fill:MUT},'La receta'));
+    svg.appendChild(el('text',{x:755,y:18,'text-anchor':'middle','font-size':15,'font-weight':700,'class':'lbl',fill:MUT},'La línea del motor'));
+    svg.appendChild(el('line',{x1:612,y1:6,x2:612,y2:534,stroke:'#dde3e9','stroke-width':1.5}));
+    var y0=30, pitch=cal?84:72, bh=54, xL=150, xR=450, cx=300, Y={};
+    rows.forEach(function(n,i){ Y[n]=y0+i*pitch; });
+    // flechas entre filas
+    for(var i=0;i<rows.length-1;i++){ var a=rows[i], b=rows[i+1]; arrow(cx,Y[a]+bh,cx,Y[b]-2,seen[b],a==='QQ'?'Sí':'',cx+16,Y[a]+bh+15); }
+    rows.forEach(function(n){
+      var lk=look(n), y=Y[n], o=V[n], g=el('g',{});
+      if(n==='QQ') g.appendChild(poly([[xL,y+bh/2],[xL+26,y],[xR-26,y],[xR,y+bh/2],[xR-26,y+bh],[xL+26,y+bh]],lk));
+      else g.appendChild(el('rect',{x:xL,y:y,width:xR-xL,height:bh,rx:n==='OK'?18:8,fill:lk.fill,stroke:lk.stroke,'stroke-width':lk.sw,'class':'nb'}));
+      g.appendChild(el('text',{x:cx,y:y+22,'text-anchor':'middle','font-size':n==='QQ'?14:15,'font-weight':700,'class':'lbl',fill:lk.ink},TT[n]));
+      if(n==='K'&&seen.K){ pills(g,cx-(st.mode==='curva'?26:84),y+45,lk); }
+      else g.appendChild(el('text',{x:cx,y:y+44,'text-anchor':'middle','font-size':14,'class':'lbl',fill:seen[n]?vcol(o):GR,'font-weight':seen[n]?700:400},seen[n]&&o?o.t:'…'));
+      node(n,g,TT[n]);
+    });
+    if(!cal){
+      // lazo 1: no cabe calibre → se sube el cable
+      var lu=look('UPC'), yq=Y.QQ, used=seen.UPC, gu=el('g',{});
+      gu.appendChild(el('rect',{x:8,y:yq-4,width:118,height:62,rx:8,fill:lu.fill,stroke:lu.stroke,'stroke-width':lu.sw,'stroke-dasharray':used?'':'5 4','class':'nb'}));
+      gu.appendChild(el('text',{x:67,y:yq+14,'text-anchor':'middle','font-size':13,'font-weight':700,'class':'lbl',fill:used?K:GR},'Sube un tramo'));
+      gu.appendChild(el('text',{x:67,y:yq+31,'text-anchor':'middle','font-size':13,'font-weight':700,'class':'lbl',fill:used?K:GR},'el cable'));
+      gu.appendChild(el('text',{x:67,y:yq+50,'text-anchor':'middle','font-size':13,'class':'lbl',fill:used?OKC:GR,'font-weight':700},used&&V.UPC?V.UPC.t:'(Iz mayor)'));
+      node('UPC',gu,'Sube un tramo el cable');
+      arrow(xL,yq+bh/2,128,yq+bh/2,used,'No',139,yq+bh/2-6);
+      svg.appendChild(el('path',{d:'M67 '+(yq-5)+' L67 '+(Y.C+bh/2)+' L'+(xL-3)+' '+(Y.C+bh/2),fill:'none',stroke:used?K:'#c3cbd3','stroke-width':2}));
+      arrow(xL-14,Y.C+bh/2,xL-1,Y.C+bh/2,used);
+      // lazo 2: no arranca → se sube el calibre
+      var lq=look('UPQ'), yk=Y.K, uq=seen.UPQ, gq=el('g',{});
+      gq.appendChild(el('rect',{x:486,y:yk-4,width:118,height:62,rx:8,fill:lq.fill,stroke:lq.stroke,'stroke-width':lq.sw,'stroke-dasharray':uq?'':'5 4','class':'nb'}));
+      gq.appendChild(el('text',{x:545,y:yk+14,'text-anchor':'middle','font-size':13,'font-weight':700,'class':'lbl',fill:uq?K:GR},'Sube el'));
+      gq.appendChild(el('text',{x:545,y:yk+31,'text-anchor':'middle','font-size':13,'font-weight':700,'class':'lbl',fill:uq?K:GR},'calibre'));
+      gq.appendChild(el('text',{x:545,y:yk+50,'text-anchor':'middle','font-size':13,'class':'lbl',fill:uq?OKC:GR,'font-weight':700},uq&&V.UPQ?V.UPQ.t:'(hasta que arranque)'));
+      node('UPQ',gq,'Sube el calibre');
+      arrow(xR,yk+bh/2,484,yk+bh/2,uq,'No',466,yk+bh/2-6);
+      svg.appendChild(el('path',{d:'M545 '+(yk-5)+' L545 '+(yq+bh/2)+' L'+(xR+3)+' '+(yq+bh/2),fill:'none',stroke:uq?K:'#c3cbd3','stroke-width':2}));
+      arrow(xR+16,yq+bh/2,xR+1,yq+bh/2,uq);
+      // corchete de los añadidos
+      var ya=Y.K+2, yb=Y.T+bh-2;
+      svg.appendChild(el('path',{d:'M'+(xL-8)+' '+ya+' L'+(xL-16)+' '+ya+' L'+(xL-16)+' '+yb+' L'+(xL-8)+' '+yb,fill:'none',stroke:'#1F4E79','stroke-width':2}));
+      svg.appendChild(el('text',{x:xL-24,y:(ya+yb)/2-4,'text-anchor':'end','font-size':13,'font-weight':700,'class':'lbl',fill:'#1F4E79'},'Se añaden'));
+      svg.appendChild(el('text',{x:xL-24,y:(ya+yb)/2+13,'text-anchor':'end','font-size':13,'font-weight':700,'class':'lbl',fill:'#1F4E79'},'a la línea'));
+    }
+    drawLine(svg,V,E,seen,go);
+  } else {
+    // ===== estrecho: solo la receta, una fila por paso
+    var pitchN=50, bhN=40, H=14+rows.length*pitchN; svg.setAttribute('viewBox','0 0 470 '+H);
+    var YN={}; rows.forEach(function(n,i){ YN[n]=10+i*pitchN; });
+    for(var i=0;i<rows.length-1;i++){ var a=rows[i], b=rows[i+1]; arrow(40,YN[a]+bhN,40,YN[b]-1,seen[b]); }
+    rows.forEach(function(n){
+      var lk=look(n), y=YN[n], o=V[n], g=el('g',{});
+      if(n==='QQ') g.appendChild(poly([[8,y+bhN/2],[24,y],[356,y],[372,y+bhN/2],[356,y+bhN],[24,y+bhN]],lk));
+      else g.appendChild(el('rect',{x:8,y:y,width:364,height:bhN,rx:n==='OK'?16:7,fill:lk.fill,stroke:lk.stroke,'stroke-width':lk.sw,'class':'nb'}));
+      g.appendChild(el('text',{x:n==='QQ'?28:18,y:y+26,'font-size':15,'font-weight':700,'class':'lbl',fill:lk.ink},TS[n]));
+      if(n==='K'&&seen.K){ var P=(V.K&&V.K.pills)||{}, lst=st.mode==='curva'?[CURVAS[st.fc]]:CURVAS;
+        lst.forEach(function(cv,j){ var s=P[cv], c=s==='ok'?OKC:(s==='bad'?BAD:'#c3cbd3'), xx=364-(lst.length-j)*56;
+          g.appendChild(el('rect',{x:xx,y:y+9,width:50,height:22,rx:10,fill:s?c:'#fff',stroke:c,'stroke-width':1.5}));
+          g.appendChild(el('text',{x:xx+25,y:y+25,'text-anchor':'middle','font-size':14,'font-weight':700,'class':'lbl',fill:s?'#fff':GR},cv+(s==='ok'?' ✔':(s==='bad'?' ✘':'')))); }); }
+      else g.appendChild(el('text',{x:n==='QQ'?352:362,y:y+26,'text-anchor':'end','font-size':15,'font-weight':seen[n]?700:400,'class':'lbl',fill:seen[n]?vcol(o):GR},seen[n]&&o?(o.s||o.t):'…'));
+      node(n,g,TT[n]);
+    });
+    if(!cal){
+      [['UPC','QQ','↺ cable'],['UPQ','K','↺ calibre']].forEach(function(r){
+        var n=r[0], y=YN[r[1]], lk=look(n), u=seen[n], g=el('g',{});
+        g.appendChild(el('rect',{x:380,y:y,width:84,height:bhN,rx:7,fill:lk.fill,stroke:lk.stroke,'stroke-width':lk.sw,'stroke-dasharray':u?'':'5 4','class':'nb'}));
+        g.appendChild(el('text',{x:422,y:y+17,'text-anchor':'middle','font-size':14,'font-weight':700,'class':'lbl',fill:u?K:GR},r[2]));
+        g.appendChild(el('text',{x:422,y:y+35,'text-anchor':'middle','font-size':13.5,'font-weight':700,'class':'lbl',fill:u?OKC:GR},u&&V[n]?V[n].t.replace(/ /g,''):'(si no)'));
+        node(n,g,n==='UPC'?'Sube un tramo el cable':'Sube el calibre');
+      });
+    }
+  }
+  // textos de fuera del dibujo
+  $('verd').innerHTML='Paso '+(st.step+1)+' de '+TR.length+' · '+E.v;
+  var L=V.L, line='<p class="sumline"><b>Así va tu línea:</b> -Q1 '+(L.q?'<b>'+L.q+' A</b>':'?')+(L.cv?' curva <b>'+L.cv+'</b>':'')+' · cable '+(L.cab?'<b>'+f(L.cab[0])+' mm²</b>':'?')+' · -F1 '+(L.th?'<b>'+f(L.th[0])+'-'+f(L.th[1])+' A</b> a '+f(L.ib)+' A':'?')+'</p>';
+  $('now').innerHTML=E.h+(E.n==='OK'?'':line);
+  side();
+}
+function drawLine(svg,V,E,seen,go){
+  var L=V.L, x=750, R='#D0191C', mo=MOT[st.m], hl=E.hl;
+  function glow(y1,y2,on){ if(on) svg.appendChild(el('rect',{x:632,y:y1,width:262,height:y2-y1,rx:10,fill:'#FFF6D6',stroke:YEL,'stroke-width':2.5})); }
+  glow(56,140,hl==='Q1'||hl==='all'); glow(140,286,hl==='cab'||hl==='all'); glow(340,404,hl==='F1'||hl==='all'); glow(412,532,hl==='M'||hl==='all');
+  function tx(xx,y,s,o){ var a={x:xx,y:y,'font-size':o&&o.fs||15,'class':'lbl',fill:o&&o.c||K}; if(o&&o.b) a['font-weight']=700; if(o&&o.a) a['text-anchor']=o.a; svg.appendChild(el('text',a,s)); }
+  tx(x,42,'L1 L2 L3 · 400 V',{a:'middle',b:1,c:R,fs:14});
+  svg.appendChild(el('line',{x1:x,y1:48,x2:x,y2:418,stroke:R,'stroke-width':3}));
+  [0,1,2].forEach(function(j){ svg.appendChild(el('line',{x1:x-7,y1:58+j*5+5,x2:x+7,y2:58+j*5-3,stroke:R,'stroke-width':1.5})); });
+  function hit(y1,y2,n,lab){ if(!n) return; var r=el('rect',{x:632,y:y1,width:262,height:y2-y1,fill:'transparent','class':'node',role:'button',tabindex:'0','aria-label':lab}); r.addEventListener('click',function(){go(n);}); r.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go(n);}}); svg.appendChild(r); }
+  // -Q1
+  svg.appendChild(el('rect',{x:x-20,y:76,width:40,height:56,rx:4,fill:'#fff',stroke:K,'stroke-width':2.5}));
+  svg.appendChild(el('line',{x1:x-12,y1:88,x2:x+12,y2:120,stroke:K,'stroke-width':2}));
+  tx(x-30,110,'-Q1',{a:'end',b:1});
+  tx(x+30,100,L.q?L.q+' A':'? A',{b:1,fs:18,c:L.q?K:GR}); tx(x+30,122,L.cv?'curva '+L.cv:'curva ?',{c:L.cv?K:GR});
+  // cable
+  var S=L.cab?L.cab[0]:1.5, w=4+Math.sqrt(S)*3;
+  svg.appendChild(el('line',{x1:x,y1:134,x2:x,y2:282,stroke:'#7a8590','stroke-width':w+6,'stroke-linecap':'butt'}));
+  svg.appendChild(el('line',{x1:x,y1:134,x2:x,y2:282,stroke:'#C46A2B','stroke-width':w,'stroke-linecap':'butt'}));
+  tx(x-30,214,'cable',{a:'end',c:MUT});
+  tx(x+30,204,L.cab?f(L.cab[0])+' mm²':'? mm²',{b:1,fs:18,c:L.cab?K:GR}); tx(x+30,226,L.cab?'Iz = '+f(L.cab[1])+' A':'Iz = ?',{c:L.cab?'#1F5FBF':GR});
+  // -KM1
+  svg.appendChild(el('rect',{x:x-20,y:290,width:40,height:40,rx:4,fill:'#fff',stroke:K,'stroke-width':2.5}));
+  tx(x-30,316,'-KM1',{a:'end',b:1}); tx(x+30,316,'contactor',{c:MUT,fs:14});
+  // -F1
+  svg.appendChild(el('rect',{x:x-20,y:346,width:40,height:52,rx:4,fill:'#fff',stroke:K,'stroke-width':2.5}));
+  svg.appendChild(el('path',{d:'M'+(x-8)+' 360 L'+(x-8)+' 372 L'+(x+8)+' 372 L'+(x+8)+' 384',fill:'none',stroke:K,'stroke-width':2}));
+  tx(x-30,378,'-F1',{a:'end',b:1});
+  tx(x+30,368,L.th?f(L.th[0])+'-'+f(L.th[1])+' A':'? A',{b:1,fs:18,c:L.th?K:GR}); tx(x+30,390,L.th?'ruleta en '+f(L.ib)+' A':'ruleta en ?',{c:L.th?K:GR});
+  // -M1 y su placa
+  svg.appendChild(el('circle',{cx:x,cy:450,r:30,fill:'#fff',stroke:K,'stroke-width':3}));
+  tx(x,452,'M',{a:'middle',b:1,fs:20}); tx(x,468,'3~',{a:'middle',fs:13});
+  tx(x-40,456,'-M1',{a:'end',b:1}); tx(x+40,446,mo.kw+' kW',{b:1}); tx(x+40,466,conx(mo.c),{fs:13,c:MUT});
+  [['Y',mo.yy],['Δ',mo.dl]].forEach(function(b,j){ var use=(b[0]==='Δ')===(mo.c==='D'), xx=640+j*128, on=use&&seen.I;
+    svg.appendChild(el('rect',{x:xx,y:494,width:120,height:30,rx:6,fill:on?'#d3f0d8':'#fff',stroke:on?OKC:'#9aa4ad','stroke-width':on?3:1.5}));
+    tx(xx+60,514,b[0]+' '+b[1][0]+' V – '+f(b[1][1])+' A',{a:'middle',fs:13,b:on?1:0,c:K}); });
+  hit(56,140,'Q','-Q1, el calibre'); hit(140,286,'C','El cable'); hit(340,404,'T','-F1, el relé térmico'); hit(412,532,'I','-M1 y su placa');
+}
+// ------------------------------------------------ mandos
+function side(){
+  var mo=MOT[st.m];
+  $('vStep').innerHTML='Paso '+(st.step+1)+'<small>de '+TR.length+'</small>';
+  $('bPrev').disabled=st.step===0; $('bNext').disabled=st.step===TR.length-1;
+  $('vMot').innerHTML=f(mo.ib)+' A<small>'+mo.kw+' kW · '+conx(mo.c)+'</small>';
+  $('mDown').disabled=st.m===0; $('mUp').disabled=st.m===MOT.length-1;
+  $('vVec').innerHTML=VEC[st.v]+' veces<small>pico = '+VEC[st.v]+' · '+f(mo.ib)+' = '+f(VEC[st.v]*mo.ib)+' A</small>';
+  $('vDur').innerHTML=f(DUR[st.d])+' s<small>lo que dura el arranque</small>';
+  $('vDown').disabled=st.v===0; $('vUp').disabled=st.v===VEC.length-1; $('dDown').disabled=st.d===0; $('dUp').disabled=st.d===DUR.length-1;
+  ['eNada','eCurva','eCal'].forEach(function(id,i){ $(id).classList.toggle('on',st.mode===['libre','curva','calibre'][i]); $(id).setAttribute('aria-pressed',st.mode===['libre','curva','calibre'][i]); });
+  $('fRow').classList.toggle('hide',st.mode==='libre');
+  if(st.mode==='curva'){ $('vForce').innerHTML='Curva '+CURVAS[st.fc]+'<small>te la dan</small>'; $('fDown').disabled=st.fc===0; $('fUp').disabled=st.fc===2; }
+  if(st.mode==='calibre'){ $('vForce').innerHTML=CAL[st.fq]+' A<small>-Q1: te lo dan</small>'; $('fDown').disabled=st.fq===0; $('fUp').disabled=st.fq===CAL.length-1; }
+  var show=st.mode!=='calibre'&&TR_vale.length>1;
+  $('pickCard').classList.toggle('hide',!show);
+  if(show) $('picks').innerHTML=TR_vale.map(function(c,i){ return '<button type="button" data-i="'+i+'" class="'+(i===st.pick?'on':'')+'" aria-pressed="'+(i===st.pick)+'">'+c+' A</button>'; }).join('');
+}
+function clamp(v,n){return Math.max(0,Math.min(n-1,v));}
+function chg(fn){ return function(){ fn(); TR_vale=[]; draw(); }; }
+$('bPrev').onclick=function(){ st.step--; draw(); };
+$('bNext').onclick=function(){ st.step++; draw(); };
+$('bFirst').onclick=function(){ st.step=0; draw(); };
+$('bAll').onclick=function(){ st.step=1e9; draw(); };
+$('mDown').onclick=chg(function(){st.m=clamp(st.m-1,MOT.length);st.pick=0;});
+$('mUp').onclick=chg(function(){st.m=clamp(st.m+1,MOT.length);st.pick=0;});
+$('vDown').onclick=chg(function(){st.v=clamp(st.v-1,VEC.length);});
+$('vUp').onclick=chg(function(){st.v=clamp(st.v+1,VEC.length);});
+$('dDown').onclick=chg(function(){st.d=clamp(st.d-1,DUR.length);});
+$('dUp').onclick=chg(function(){st.d=clamp(st.d+1,DUR.length);});
+$('eNada').onclick=chg(function(){st.mode='libre';});
+$('eCurva').onclick=chg(function(){st.mode='curva';});
+$('eCal').onclick=chg(function(){st.mode='calibre'; var ib=MOT[st.m].ib; if(CAL[st.fq]<ib) st.fq=CAL.findIndex(function(c){return c>=ib;});});
+$('fDown').onclick=chg(function(){ if(st.mode==='curva') st.fc=clamp(st.fc-1,3); else st.fq=clamp(st.fq-1,CAL.length); });
+$('fUp').onclick=chg(function(){ if(st.mode==='curva') st.fc=clamp(st.fc+1,3); else st.fq=clamp(st.fq+1,CAL.length); });
+$('picks').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; st.pick=+b.getAttribute('data-i'); draw(); });
+document.addEventListener('keydown',function(e){
+  var t=e.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+  var m={ArrowLeft:'bPrev',ArrowRight:'bNext',ArrowDown:'mDown',ArrowUp:'mUp',Home:'bFirst',End:'bAll'}[e.key];
+  if(m){ e.preventDefault(); if(!$(m).disabled) $(m).click(); }
+});
+window.addEventListener('resize',function(){clearTimeout(window.__rt);window.__rt=setTimeout(draw,120);});
+draw();
+})();
+</script>
+<script>document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key==='Backspace'){var t=e.target.tagName;if(t!=='INPUT'&&t!=='TEXTAREA'&&t!=='SELECT'){e.preventDefault();location.href='index.html#ejercicios';}}});</script>
+<script>(function(){
+  var b = document.getElementById('themeBtn'), r = document.documentElement;
+  function cur(){ var t = r.getAttribute('data-theme'); if (t) return t;
+    return (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  function paint(){ var d = cur() === 'dark'; b.textContent = d ? '☀️' : '🌙';
+    b.setAttribute('aria-label', d ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'); b.title = b.getAttribute('aria-label'); }
+  b.addEventListener('click', function(){ var t = cur() === 'dark' ? 'light' : 'dark'; r.setAttribute('data-theme', t);
+    try { localStorage.setItem('tema', t); } catch(e){} paint(); });
+  paint();
+})();</script>
+<script>(function(){ // marca «vista»: esta animación y, en la tira del tema, las que ya se han abierto
+  try {
+    var me = location.pathname.split('/').pop(); if (me && !/\.html$/.test(me)) me += '.html'; if (me) localStorage.setItem('visto:' + me, '1');
+    document.querySelectorAll('.t6nav .steps a').forEach(function(a){
+      if (localStorage.getItem('visto:' + a.getAttribute('href'))) { a.classList.add('seen'); a.title = (a.title ? a.title + ' · ' : '') + 'ya la has visto'; }
+    });
+  } catch(e) {}
+})();</script>
+</body>
+</html>
