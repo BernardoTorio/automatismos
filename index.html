@@ -464,6 +464,10 @@ details.grp summary:hover,details.grp summary:focus-visible{border-radius:5px}
     <div class="ico">PDF</div>
     <div>Tema 6 · Ejercicios de dimensionamiento de protecciones<small>20 ejercicios con las placas de los motores: de menos a más, leer curvas y tipo examen · tablas y curvas al final</small></div>
   </a>
+  <a class="pdf" href="ejercicios/T6_Soluciones_Dimensionamiento_protecciones.pdf" download>
+    <div class="ico">PDF</div>
+    <div>Tema 6 · Soluciones de los ejercicios<small>Los 20 ejercicios resueltos paso a paso</small></div>
+  </a>
   <details class="grp" open>
     <summary><span class="gt">Tema 6 · animaciones para hacer los ejercicios</span><span class="gn">7 animaciones</span></summary>
     <div class="cards2">
@@ -864,7 +868,7 @@ details.grp summary:hover,details.grp summary:focus-visible{border-radius:5px}
     {n:4, t:'Conexionado básico III: esquemas de fuerza', pdf:'temas/T4_Conexionado_basico_III_Esquemas_de_fuerza.pdf', chips:[['Práctica 3','#practicas'],['Test diciembre','test_diciembre.html']]},
     {n:5, t:'Temporizadores y cambio de sentido de giro', pdf:'temas/T5_Temporizadores_y_cambio_de_sentido.pdf', chips:[['Prácticas 4 y 5','#practicas'],['Animación T5.2','cronograma_temporizadores.html'],['Animación T5.5','usos_temporizadores.html'],['Animación T5.9','puentes_inversion.html'],['Test T5-T6','test_t5_t6.html']],
      ruta:[['T5.2','cronograma_temporizadores.html'],['T5.5','usos_temporizadores.html'],['T5.9','puentes_inversion.html']]},
-    {n:6, t:'Dimensionamiento de protecciones', pdf:'temas/T6_Dimensionamiento_protecciones.pdf', chips:[['20 ejercicios','ejercicios/T6_Ejercicios_Dimensionamiento_protecciones.pdf'],['7 animaciones','#ejercicios'],['Test T5-T6','test_t5_t6.html']],
+    {n:6, t:'Dimensionamiento de protecciones', pdf:'temas/T6_Dimensionamiento_protecciones.pdf', chips:[['20 ejercicios','ejercicios/T6_Ejercicios_Dimensionamiento_protecciones.pdf'],['Soluciones','ejercicios/T6_Soluciones_Dimensionamiento_protecciones.pdf'],['7 animaciones','#ejercicios'],['Test T5-T6','test_t5_t6.html']],
      ruta:[['T6.4','intensidad_calor.html'],['T6.5','regla_ib_in_iz.html'],['T6.6','curvas_disparo.html'],['T6.7','arranque_curvas.html'],['T6.8','proteger_motor.html'],['T6.10','cuadro_motores.html'],['T6.12','linea_motor.html']]}
   ];
   function link(c){ var f = /\.pdf$/.test(c[1]); return '<a href="'+c[1]+'"'+(f?' download':'')+'>'+c[0]+'</a>'; }
