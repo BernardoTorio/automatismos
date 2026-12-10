@@ -19,8 +19,8 @@ medidas.html          práctica de medidas: polímetro (V~, Ω) y pinza en 7 cir
 pinza.html            cómo se usa la pinza amperimétrica (pestaña Medidas)
 *.html                una animación por archivo
 temas/                apuntes en PDF (T1, T2, T3 + R3 resumen, T4, T5, T6)
-ejercicios/           problemas en PDF (T6_Ejercicios_Dimensionamiento_protecciones.pdf)
-practicas/            prácticas en PDF (P1 … P5, examen práctico y P5_Automatismos_hoja_medidas_y_solucion_5_2.pdf, la hoja de taller de la P5)
+ejercicios/           problemas en PDF (T6_Ejercicios_Dimensionamiento_protecciones.pdf y sus soluciones, T6_Soluciones_…)
+practicas/            prácticas en PDF (P1 … P5, soluciones de la P4, examen práctico y P5_Automatismos_hoja_medidas_y_solucion_5_2.pdf, la hoja de taller de la P5)
 .github/, .lycheeignore   revisión de enlaces al subir
 subir.bat             publica todo con doble clic
 .gitignore            *.zip
