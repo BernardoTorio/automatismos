@@ -20,7 +20,7 @@ pinza.html            cómo se usa la pinza amperimétrica (pestaña Medidas)
 *.html                una animación por archivo
 temas/                apuntes en PDF (T1, T2, T3 + R3 resumen, T4, T5, T6)
 ejercicios/           problemas en PDF (T6_Ejercicios_Dimensionamiento_protecciones.pdf y sus soluciones, T6_Soluciones_…)
-practicas/            prácticas en PDF (P1 … P5, soluciones de la P4, examen práctico y P5_Automatismos_hoja_medidas_y_solucion_5_2.pdf, la hoja de taller de la P5)
+practicas/            prácticas en PDF (P1 … P6, soluciones de la P4, examen práctico y P5_Automatismos_hoja_medidas_y_solucion_5_2.pdf, la hoja de taller de la P5)
 .github/, .lycheeignore   revisión de enlaces al subir
 subir.bat             publica todo con doble clic
 .gitignore            *.zip
@@ -104,6 +104,7 @@ Vale para **todo test que se pida**, en la web, en papel o en un examen, y es ig
 - Práctica 5: solo `p5_2_ida_vuelta.html` (P5.2, ida y vuelta automática con finales de carrera, la que se monta), sin tira y al final de los dos grupos de la P5. Arriba, el carro va y viene entre -FC1 (origen) y -FC2 (4 s por viaje) y los pisa solo; debajo, en el mismo dibujo, **la fuerza a la izquierda** (-Q1, -KM1, -KM2 cruzando L1 y L3, -F1, -X1 y -M1 con flecha del sentido de giro) y el mando a la derecha, con la corriente sutil y las bobinas achatadas. El esquema va a todo lo ancho; el estado y los botones, debajo, en dos columnas; ruletas de -KT1 (5 s) y -KT2 (3 s). Sin cronograma.
 - La P5 tiene 5.1a (inversión sin cambio directo), 5.1b (cambio directo con los NC de los pulsadores), 5.2 (la que se monta) y 5.3 (ida y vuelta sin fin). **No tiene cuestiones**: se entregan los esquemas de la 5.1 (fuerza y los mandos de la 5.1a y la 5.1b) y de la 5.3 (mando), y la tabla de medidas, medida sobre la 5.2. **Los enunciados dan cada vez menos pistas**: la 5.1a lo dice casi todo, la 5.1b menos y la 5.3 es la **versión de examen** (cajón «VERSIÓN DE EXAMEN», sin PISTA y casi sin números de contactos).
 - **Las soluciones de la 5.1a, la 5.1b y la 5.3 no se publican aquí** (ni en PDF ni animadas): están en la web provisional (`BernardoTorio/provisional`), con el circuito de la 5.3 y su animación.
+- Práctica 6 «Ejercicios repaso examen» (`P6_Ejercicios_repaso_examen_Automatismos.pdf`): cuatro mandos cortos para preparar el Examen 2; **no se entrega**. Aquí solo el enunciado: **sus soluciones (PDF y las cuatro animaciones `p6_*.html`) están solo en la web provisional** (lo pidió el profesor).
 
 ## Animaciones del Tema 6 · Dimensionamiento de protecciones (pestaña Ejercicios)
 | Apdo. | Archivo | Qué muestra |
