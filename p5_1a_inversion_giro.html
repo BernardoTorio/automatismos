@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P5.1a Inversión de giro sin cambio directo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ffffff; --bg:#EEF1F4; --ink:#1a1a1a; --muted:#56606b;
+  --fase:#D0191C; --neutro:#1F5FBF; --flow:#F2B400; --ok:#2E8B3E; --warn:#C0392B;
+  --panel:#ffffff; --line:#cfd6de; --btn:#ffffff;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#15191e; --ink:#eef1f4; --muted:#a9b3bd; --panel:#1f252c; --line:#36404b; --btn:#262d35; }
+}
+:root[data-theme="dark"]{ --bg:#15191e; --ink:#eef1f4; --muted:#a9b3bd; --panel:#1f252c; --line:#36404b; --btn:#262d35; }
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",Verdana,Arial,sans-serif;font-size:18px;line-height:1.45}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 32px}
+.back{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--btn);color:var(--ink);text-decoration:none;font-weight:700}
+.back:hover,.back:focus-visible{border-color:#1F4E79;outline:none}
+h1{font-size:clamp(1.5rem,3.2vw,2.2rem);margin:0 0 4px;line-height:1.15}
+.sub{color:var(--muted);margin:0 0 16px;max-width:75ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(250px,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.sheet{background:var(--paper);border-radius:10px;border:1px solid var(--line);padding:8px;overflow-x:auto}
+.sheet svg{display:block;width:100%;height:auto;max-height:74vh;min-width:320px}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.boxes{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(250px,1fr);gap:16px;margin-top:16px}
+@media (max-width:820px){.boxes{grid-template-columns:1fr}}
+.boxes h2{font-size:1rem;margin:0 0 6px;color:var(--muted)}
+.explain{min-height:6.5em;font-size:1.08rem}
+.explain .k,.idea .k{background:#FFF1C2;color:#1a1a1a;border-radius:4px;padding:0 4px;font-weight:700}
+.idea{border-left:6px solid #548235}
+.idea p{margin:0 0 6px}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.controls.two{grid-template-columns:1fr 1fr}
+button{font:inherit;font-weight:700;border-radius:10px;border:2px solid var(--line);background:var(--btn);color:var(--ink);padding:11px 6px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--flow);outline-offset:2px}
+button.g{border-color:#2E8B3E} button.g.on{background:#2E8B3E;color:#fff}
+button.r{border-color:#C0392B} button.r.on{background:#C0392B;color:#fff}
+.small{font-size:.8rem;font-weight:400;display:block;opacity:.8}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.toggle{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700}
+.toggle input{width:22px;height:22px;accent-color:#2E8B3E}
+.leds{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.led{display:flex;align-items:center;gap:8px;font-weight:700}
+.dot{width:26px;height:26px;border-radius:50%;border:3px solid #333;background:#fff;transition:background .2s,box-shadow .2s}
+.dot.g.on{background:#3DBB4E;box-shadow:0 0 14px #3DBB4E}
+.dot.r.on{background:#E0413A;box-shadow:0 0 14px #E0413A}
+.dot.y.on{background:#FFD23F;box-shadow:0 0 14px #FFD23F}
+.dot.k.on{background:#F2B400;box-shadow:0 0 14px #F2B400}
+.state{font-size:1.1rem;font-weight:700}
+.state.run{color:var(--ok)} .state.stop{color:var(--muted)} .state.bad{color:var(--warn)}
+.alarm{display:none;background:#C0392B;color:#fff;border-radius:10px;padding:10px 14px;font-weight:700}
+.alarm.on{display:block}
+.foot{color:var(--muted);font-size:.9rem;margin-top:14px}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-family:inherit;font-size:.85em}
+.w{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.wf{stroke:var(--fase)} .wn{stroke:var(--neutro)}
+.sym{fill:none;stroke:#111;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.symf{fill:#fff;stroke:#111;stroke-width:3}
+.dash{fill:none;stroke:#111;stroke-width:2;stroke-dasharray:7 5}
+.t{font-family:"Atkinson Hyperlegible",Verdana,Arial,sans-serif;fill:#111;font-size:15px}
+.name{font-weight:700;font-size:18px}
+.flow{fill:none;stroke:#FFE28A;stroke-width:3;stroke-linecap:round;stroke-dasharray:0.5 17.5;opacity:0;transition:opacity .15s;pointer-events:none}
+.flow.on{opacity:.95;animation:run .9s linear infinite}
+@keyframes run{to{stroke-dashoffset:-18}}
+.blade{transition:transform .18s ease}
+.rm{transition:opacity .25s} .rm.off{opacity:.18}
+.bridge{display:none} .bridge.on{display:inline}
+.glow{opacity:0;transition:opacity .2s} .glow.on{opacity:.9}
+.coilfill{transition:fill .2s}
+@media (prefers-reduced-motion: reduce){ .flow.on{animation:none;opacity:.8} .blade{transition:none} }
+.hit{cursor:pointer}
+.hit:hover .hitbox,.hit:focus-visible .hitbox{stroke:#F2B400;stroke-opacity:.9}
+.hit:focus{outline:none}
+.hitbox{fill:transparent;stroke:transparent;stroke-width:2;stroke-dasharray:4 4;rx:8}
+.hit.latched .hitbox{fill:#FFF3C4;fill-opacity:.35;stroke:#F2B400;stroke-opacity:1;stroke-width:3;stroke-dasharray:none}
+button.latched{box-shadow:0 0 0 4px #F2B400}
+.pin{display:inline-block;background:#FFF3C4;border:2px solid #F2B400;border-radius:6px;padding:0 6px;font-weight:700;color:#1a1a1a}
+.motor{width:64px;height:64px;flex:none}
+.spinR{animation:spin .8s linear infinite} .spinL{animation:spin .8s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spinR,.spinL{animation:none}}
+
+/* ---- barra superior: volver, dónde estás, tema ---- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:4px 0 10px;border-bottom:1px solid var(--line)}
+.tb-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.tbback{flex:none;display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-size:1rem;font-weight:700;background:transparent;white-space:nowrap}
+.tbback:hover,.themebtn:hover{border-color:#1F4E79}
+.crumbs{min-width:0;flex:1;overflow:hidden;white-space:nowrap;direction:rtl;text-align:left;font-size:.92rem;color:var(--muted)}
+.crumbs span.in{direction:ltr;unicode-bidi:bidi-override}
+.crumbs a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)}
+.crumbs a:hover{color:var(--ink)}
+.crumbs .sep{margin:0 6px;opacity:.7}
+.crumbs b{color:var(--ink)}
+.themebtn{flex:none;width:42px;height:36px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:1.15rem;cursor:pointer;line-height:1}
+/* ---- cables con tensión ---- */
+.w.wf{opacity:.42;transition:opacity .15s,stroke-width .15s}
+.w.wf.live{opacity:1;stroke:#FF1F1F;stroke-width:6;filter:drop-shadow(0 0 2px rgba(255,40,40,.55))}
+svg line.w.wf{opacity:1;stroke:#FF1F1F;stroke-width:6;filter:drop-shadow(0 0 2px rgba(255,40,40,.55))}
+.wlive{fill:none;stroke:#FF1F1F;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:0;pointer-events:none;transition:opacity .15s}
+.wlive.live{opacity:1;filter:drop-shadow(0 0 2px rgba(255,40,40,.55))}
+.howto{border-left:6px solid #1F4E79}
+.howto h2{font-size:1rem;margin:0 0 6px;color:var(--muted)}
+.howto ul{margin:4px 0 0;padding-left:20px}
+.howto li{margin:3px 0}
+.lv{display:inline-block;width:26px;height:6px;border-radius:3px;background:#FF1F1F;vertical-align:middle;box-shadow:0 0 3px rgba(255,40,40,.6)}
+.lvoff{display:inline-block;width:26px;height:3px;border-radius:2px;background:#D0191C;opacity:.42;vertical-align:middle}
+
+.cdt{font-weight:700;font-size:16px;fill:#9a6a00}
+.fcbody{fill:#dfe4ea;stroke:#333;stroke-width:3;transition:fill .15s}
+.fcbody.on{fill:#FFD23F}
+.lev{stroke:#333;stroke-width:4;stroke-linecap:round;transition:transform .15s}
+.rol{fill:#fff;stroke:#333;stroke-width:3;transition:transform .15s}
+#fcb1.on .lev,#fcb1.on .rol{transform:translate(-6px,6px)}
+#fcb2.on .lev,#fcb2.on .rol{transform:translate(6px,6px)}
+.beam{stroke:#E53935;stroke-width:3;stroke-dasharray:8 6}
+.beam.cut{stroke:#9aa3ad;stroke-dasharray:2 10}
+.pista{margin-bottom:8px}
+.ru{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:8px 0 0}
+.ru .rn{font-weight:700;white-space:nowrap}.ru .rn small{font-weight:400;color:var(--muted)}
+.ru input{width:100%;accent-color:#1F4E79}.ru b{min-width:2.6em;text-align:right}
+.dot.t.on{background:#FFC94D;box-shadow:0 0 14px #FFC94D}
+button:disabled{opacity:.45;cursor:default}
+.nextbig{display:flex;align-items:center;justify-content:center;margin:18px 0 0;padding:16px;border-radius:12px;background:#1F4E79;color:#fff;font-weight:700;font-size:1.1rem;text-decoration:none;text-align:center}
+.nextbig:hover{background:#163a5c}
+.sheet svg#pista{min-width:0;max-height:none}
+.swipe{display:none;color:var(--muted);font-size:.85rem;margin:4px 2px 0}
+.mscroll{overflow-x:auto;max-width:100%}
+.pnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.pnav a{border:2px solid var(--line);border-radius:8px;padding:2px 10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:.9rem}.pnav a.sel{background:#2E7D32;border-color:#2E7D32;color:#fff}
+.note{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+.grid.wide{grid-template-columns:minmax(0,1fr)}
+.grid.wide .side{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.grid.wide .pista svg{max-width:820px;margin:0 auto}
+@media (max-width:820px){ .grid.wide .side{grid-template-columns:1fr} }
+
+@media (max-width:820px){ .grid{grid-template-columns:minmax(0,1fr)} .grid .sheet svg#mando{min-width:965px} .swipe{display:block} }
+.tbback,.themebtn{height:44px}.themebtn{width:44px}
+.t6nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px}
+.t6nav a{text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:10px;font-weight:700;background:var(--btn,transparent);min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 12px}
+.t6nav a:hover{border-color:#1F4E79}
+.t6nav .where{flex:1;text-align:center;font-weight:700;color:var(--muted);font-size:.95rem}
+.t6nav .steps{flex-basis:100%;display:flex;gap:6px}
+.t6nav .steps a{flex:1;min-width:0;padding:0 2px;font-size:.95rem}
+.t6nav .steps a.cur{background:#1F4E79;border-color:#1F4E79;color:#fff}
+.t6nav a.off{visibility:hidden}
+.t6nav .steps a.seen::after{content:"✓";margin-left:3px;font-size:.78em;color:var(--ok,#3E9B48)}
+.t6nav .steps a.cur.seen::after{color:#fff}
+@media (max-width:460px){.t6nav .steps{gap:4px}.t6nav .steps a{font-size:.85rem;padding:0 1px}.t6nav .steps a.seen{position:relative}.t6nav .steps a.seen::after{position:absolute;top:1px;right:2px;margin:0;font-size:.62em}}
+</style>
+</head>
+<body>
+<main>
+  <header class="topbar"><div class="tb-left"><a class="tbback" href="index.html#practicas" title="Volver al índice (tecla Esc)">← Volver al índice</a><nav class="crumbs" aria-label="Dónde estás"><span class="in"><a href="index.html">Automatismos</a><span class="sep">›</span><a href="index.html#practicas">Práctica 5</a><span class="sep">›</span><b>P5.1a Inversión de giro sin cambio directo</b></span></nav></div><button id="themeBtn" class="themebtn" type="button" aria-label="Cambiar modo claro u oscuro">🌙</button></header>
+  <nav class="t6nav" aria-label="Animaciones de la Práctica 5"><a class="arr off" aria-hidden="true" tabindex="-1">‹ P5.1a</a><span class="where">Práctica 5 · 1 de 4</span><a class="arr" href="p5_1b_cambio_directo.html" aria-label="Siguiente: P5.1b Inversión de giro con cambio directo">P5.1b ›</a><div class="steps"><a href="p5_1a_inversion_giro.html" class="cur" aria-current="page" title="Inversión de giro sin cambio directo">P5.1a</a><a href="p5_1b_cambio_directo.html" title="Inversión de giro con cambio directo">P5.1b</a><a href="p5_2_ida_vuelta.html" title="Ida y vuelta automática con finales de carrera">P5.2</a><a href="p5_3_inversion_pausa.html" title="Ida y vuelta sin fin">P5.3</a></div></nav>
+  <h1>P5.1a Inversión de giro sin cambio directo</h1>
+  <p class="sub">-S2 gira a derechas (-KM1) y -S3 a izquierdas (-KM2). -S1 para. Enclavamiento solo con los 61-62: para cambiar de sentido hay que pulsar antes el paro.</p>
+  <div class="grid wide">
+    <div class="sheet" style="overflow:visible"><div class="mscroll"><svg id="mando" viewBox="-380 0 1380 960" role="img" aria-labelledby="svgt"><title id="svgt">Fuerza y mando de la 5.1a Inversión de giro sin cambio directo</title><path class="w wf fzA live" d="M-270 56 L-270 80"/><path class="w wf fzA live" d="M-224 56 L-224 80"/><path class="w wf fzA live" d="M-178 56 L-178 80"/><path class="w wf fzA live" d="M-270 222 L-270 310"/><path class="w wf fzK2" d="M-270 252 L18 252 L18 310"/><path class="w wf fzA live" d="M-224 222 L-224 310"/><path class="w wf fzK2" d="M-224 268 L-28 268 L-28 310"/><path class="w wf fzA live" d="M-178 222 L-178 310"/><path class="w wf fzK2" d="M-178 284 L-74 284 L-74 310"/><path class="w wf fzK1" d="M-270 376 L-270 416"/><path class="w wf fzO" d="M-270 416 L-270 490"/><path class="w wf fzK1" d="M-224 376 L-224 432"/><path class="w wf fzO" d="M-224 432 L-224 490"/><path class="w wf fzK1" d="M-178 376 L-178 448"/><path class="w wf fzO" d="M-178 448 L-178 490"/><path class="w wf fzK2" d="M-74 376 L-74 416 L-270 416"/><path class="w wf fzK2" d="M-28 376 L-28 432 L-224 432"/><path class="w wf fzK2" d="M18 376 L18 448 L-178 448"/><path class="w wf fzO" d="M-270 544 L-270 574"/><path class="w wf fzO" d="M-224 544 L-224 574"/><path class="w wf fzO" d="M-178 544 L-178 574"/><path class="w wf fzO" d="M-270 586 L-270 796 L-255 837"/><path class="w wf fzO" d="M-224 586 L-224 824"/><path class="w wf fzO" d="M-178 586 L-178 796 L-193 837"/><path id="fz_KM1_0" class="flow" d="M-270 56 V586 V796 L-255 837"/><path id="fz_KM1_1" class="flow" d="M-224 56 V586 V824"/><path id="fz_KM1_2" class="flow" d="M-178 56 V586 V796 L-193 837"/><path id="fz_KM2_0" class="flow" d="M-270 56 V252 H18 V448 H-178 V586 V796 L-193 837"/><path id="fz_KM2_1" class="flow" d="M-224 56 V268 H-28 V432 H-224 V586 V824"/><path id="fz_KM2_2" class="flow" d="M-178 56 V284 H-74 V416 H-270 V586 V796 L-255 837"/><text class="t name" x="-370" y="22" style="fill:#1F4E79">FUERZA</text><text class="t name" x="60" y="22" style="fill:#1F4E79">MANDO</text><text class="t name" x="-270" y="48" text-anchor="middle" style="fill:var(--fase)">L1</text><line class="sym" x1="-270" y1="80" x2="-270" y2="98"/><line class="sym" x1="-278" y1="90" x2="-262" y2="106" style="stroke-width:2.4"/><line class="sym" x1="-278" y1="106" x2="-262" y2="90" style="stroke-width:2.4"/><line class="sym" x1="-270" y1="132" x2="-270" y2="100"/><line class="sym" x1="-270" y1="132" x2="-270" y2="146"/><rect class="symf" x="-284" y="146" width="28" height="30"/><path class="sym" d="M-270 146 V157 H-262 V165 H-270 V176" style="stroke-width:2.4"/><line class="sym" x1="-270" y1="176" x2="-270" y2="184"/><rect class="symf" x="-284" y="184" width="28" height="26"/><text class="t" x="-270" y="202" text-anchor="middle" style="font-size:13px;font-weight:700">I&gt;</text><line class="sym" x1="-270" y1="210" x2="-270" y2="222"/><text class="t" x="-262" y="80">1</text><text class="t" x="-262" y="238">2</text><text class="t name" x="-224" y="48" text-anchor="middle" style="fill:var(--fase)">L2</text><line class="sym" x1="-224" y1="80" x2="-224" y2="98"/><line class="sym" x1="-232" y1="90" x2="-216" y2="106" style="stroke-width:2.4"/><line class="sym" x1="-232" y1="106" x2="-216" y2="90" style="stroke-width:2.4"/><line class="sym" x1="-224" y1="132" x2="-224" y2="100"/><line class="sym" x1="-224" y1="132" x2="-224" y2="146"/><rect class="symf" x="-238" y="146" width="28" height="30"/><path class="sym" d="M-224 146 V157 H-216 V165 H-224 V176" style="stroke-width:2.4"/><line class="sym" x1="-224" y1="176" x2="-224" y2="184"/><rect class="symf" x="-238" y="184" width="28" height="26"/><text class="t" x="-224" y="202" text-anchor="middle" style="font-size:13px;font-weight:700">I&gt;</text><line class="sym" x1="-224" y1="210" x2="-224" y2="222"/><text class="t" x="-216" y="80">3</text><text class="t" x="-216" y="238">4</text><text class="t name" x="-178" y="48" text-anchor="middle" style="fill:var(--fase)">L3</text><line class="sym" x1="-178" y1="80" x2="-178" y2="98"/><line class="sym" x1="-186" y1="90" x2="-170" y2="106" style="stroke-width:2.4"/><line class="sym" x1="-186" y1="106" x2="-170" y2="90" style="stroke-width:2.4"/><line class="sym" x1="-178" y1="132" x2="-178" y2="100"/><line class="sym" x1="-178" y1="132" x2="-178" y2="146"/><rect class="symf" x="-192" y="146" width="28" height="30"/><path class="sym" d="M-178 146 V157 H-170 V165 H-178 V176" style="stroke-width:2.4"/><line class="sym" x1="-178" y1="176" x2="-178" y2="184"/><rect class="symf" x="-192" y="184" width="28" height="26"/><text class="t" x="-178" y="202" text-anchor="middle" style="font-size:13px;font-weight:700">I&gt;</text><line class="sym" x1="-178" y1="210" x2="-178" y2="222"/><text class="t" x="-170" y="80">5</text><text class="t" x="-170" y="238">6</text><line class="dash" x1="-320" y1="116" x2="-182" y2="116"/><line class="sym" x1="-320" y1="104" x2="-320" y2="128"/><text class="t name" x="-330" y="122" text-anchor="end">-Q1</text><line class="sym" x1="-270" y1="310" x2="-270" y2="330"/><path class="sym" d="M-277 328 A7 7 0 0 0 -263 328" style="stroke-width:2.2"/><line id="fzb_KM1_0" class="sym blade" x1="-270" y1="360" x2="-290" y2="328" style="transform-origin:-270px 360px"/><line class="sym" x1="-270" y1="360" x2="-270" y2="376"/><text class="t" x="-262" y="308">1</text><text class="t" x="-262" y="390">2</text><line class="sym" x1="-224" y1="310" x2="-224" y2="330"/><path class="sym" d="M-231 328 A7 7 0 0 0 -217 328" style="stroke-width:2.2"/><line id="fzb_KM1_1" class="sym blade" x1="-224" y1="360" x2="-244" y2="328" style="transform-origin:-224px 360px"/><line class="sym" x1="-224" y1="360" x2="-224" y2="376"/><text class="t" x="-216" y="308">3</text><text class="t" x="-216" y="390">4</text><line class="sym" x1="-178" y1="310" x2="-178" y2="330"/><path class="sym" d="M-185 328 A7 7 0 0 0 -171 328" style="stroke-width:2.2"/><line id="fzb_KM1_2" class="sym blade" x1="-178" y1="360" x2="-198" y2="328" style="transform-origin:-178px 360px"/><line class="sym" x1="-178" y1="360" x2="-178" y2="376"/><text class="t" x="-170" y="308">5</text><text class="t" x="-170" y="390">6</text><line class="dash" x1="-280" y1="344" x2="-188" y2="344"/><text class="t name" x="-300" y="350" text-anchor="end">-KM1</text><line class="sym" x1="-74" y1="310" x2="-74" y2="330"/><path class="sym" d="M-81 328 A7 7 0 0 0 -67 328" style="stroke-width:2.2"/><line id="fzb_KM2_0" class="sym blade" x1="-74" y1="360" x2="-94" y2="328" style="transform-origin:-74px 360px"/><line class="sym" x1="-74" y1="360" x2="-74" y2="376"/><text class="t" x="-66" y="308">1</text><text class="t" x="-66" y="390">2</text><line class="sym" x1="-28" y1="310" x2="-28" y2="330"/><path class="sym" d="M-35 328 A7 7 0 0 0 -21 328" style="stroke-width:2.2"/><line id="fzb_KM2_1" class="sym blade" x1="-28" y1="360" x2="-48" y2="328" style="transform-origin:-28px 360px"/><line class="sym" x1="-28" y1="360" x2="-28" y2="376"/><text class="t" x="-20" y="308">3</text><text class="t" x="-20" y="390">4</text><line class="sym" x1="18" y1="310" x2="18" y2="330"/><path class="sym" d="M11 328 A7 7 0 0 0 25 328" style="stroke-width:2.2"/><line id="fzb_KM2_2" class="sym blade" x1="18" y1="360" x2="-2" y2="328" style="transform-origin:18px 360px"/><line class="sym" x1="18" y1="360" x2="18" y2="376"/><text class="t" x="26" y="308">5</text><text class="t" x="26" y="390">6</text><line class="dash" x1="-84" y1="344" x2="8" y2="344"/><text class="t name" x="-104" y="350" text-anchor="end">-KM2</text><text class="t" x="-28" y="478" text-anchor="middle" style="font-size:13px;fill:#56606b">-KM2 cruza L1 y L3</text><text class="t" x="-28" y="494" text-anchor="middle" style="font-size:13px;fill:#56606b">a la entrada</text><line class="sym" x1="-270" y1="490" x2="-270" y2="502"/><rect id="fzF_0" class="symf" x="-284" y="502" width="28" height="30"/><path class="sym" d="M-270 502 V513 H-262 V521 H-270 V532" style="stroke-width:2.4"/><line class="sym" x1="-270" y1="532" x2="-270" y2="544"/><text class="t" x="-262" y="488">1</text><text class="t" x="-262" y="558">2</text><circle class="symf" cx="-270" cy="580" r="6"/><text class="t" x="-260" y="585" style="font-size:13px">1</text><text class="t" x="-264" y="608" style="font-size:13px">U1</text><line class="sym" x1="-224" y1="490" x2="-224" y2="502"/><rect id="fzF_1" class="symf" x="-238" y="502" width="28" height="30"/><path class="sym" d="M-224 502 V513 H-216 V521 H-224 V532" style="stroke-width:2.4"/><line class="sym" x1="-224" y1="532" x2="-224" y2="544"/><text class="t" x="-216" y="488">3</text><text class="t" x="-216" y="558">4</text><circle class="symf" cx="-224" cy="580" r="6"/><text class="t" x="-214" y="585" style="font-size:13px">2</text><text class="t" x="-218" y="608" style="font-size:13px">V1</text><line class="sym" x1="-178" y1="490" x2="-178" y2="502"/><rect id="fzF_2" class="symf" x="-192" y="502" width="28" height="30"/><path class="sym" d="M-178 502 V513 H-170 V521 H-178 V532" style="stroke-width:2.4"/><line class="sym" x1="-178" y1="532" x2="-178" y2="544"/><text class="t" x="-170" y="488">5</text><text class="t" x="-170" y="558">6</text><circle class="symf" cx="-178" cy="580" r="6"/><text class="t" x="-168" y="585" style="font-size:13px">3</text><text class="t" x="-172" y="608" style="font-size:13px">W1</text><line class="dash" x1="-320" y1="517" x2="-284" y2="517"/><line class="dash" x1="-256" y1="517" x2="-238" y2="517"/><line class="dash" x1="-210" y1="517" x2="-192" y2="517"/><text class="t name" x="-330" y="523" text-anchor="end">-F1</text><text class="t name" x="-296" y="586" text-anchor="end">-X1</text><circle class="symf" cx="-224" cy="868" r="44"/><text class="t" x="-224" y="872" text-anchor="middle" style="font-size:26px;font-weight:700">M</text><text class="t" x="-224" y="894" text-anchor="middle" style="font-size:15px">3~</text><text class="t name" x="-300" y="874" text-anchor="end">-M1</text><g id="fzR" style="display:none"><path d="M-166 868 A58 58 0 0 1 -220 926" fill="none" stroke="#1F4E79" stroke-width="5"/><path d="M-218 916 L-234 926 L-218 936 Z" fill="#1F4E79"/></g><g id="fzL" style="display:none"><path d="M-282 868 A58 58 0 0 0 -228 926" fill="none" stroke="#1F4E79" stroke-width="5"/><path d="M-230 916 L-214 926 L-230 936 Z" fill="#1F4E79"/></g><circle cx="-270" cy="252" r="5" fill="var(--fase)"/><circle cx="-224" cy="268" r="5" fill="var(--fase)"/><circle cx="-178" cy="284" r="5" fill="var(--fase)"/><circle cx="-270" cy="416" r="5" fill="var(--fase)"/><circle cx="-224" cy="432" r="5" fill="var(--fase)"/><circle cx="-178" cy="448" r="5" fill="var(--fase)"/><text class="t name" x="170" y="26" text-anchor="middle" style="fill:var(--fase)">L</text><path class="w wf" d="M170 34 L170 58"/><path class="w wf" d="M170 200 L170 220"/><path class="w wf" d="M170 220 L170 236"/><path class="w wf" d="M170 302 L170 350"/><path class="w wf" d="M170 416 L170 448"/><path class="w wf" d="M170 448 L280 448"/><path class="w wf" d="M280 448 L470 448"/><path class="w wf" d="M470 448 L580 448"/><path class="w wf" d="M170 448 L170 478"/><path class="w wf" d="M280 448 L280 478"/><path class="w wf" d="M470 448 L470 478"/><path class="w wf" d="M580 448 L580 478"/><path class="w wf" d="M170 544 L170 574"/><path class="w wf" d="M280 544 L280 574"/><path class="w wf" d="M280 574 L170 574"/><path class="w wf" d="M170 574 L170 604"/><path class="w wf" d="M170 670 L170 838"/><path class="w wf" d="M470 544 L470 574"/><path class="w wf" d="M580 544 L580 574"/><path class="w wf" d="M580 574 L470 574"/><path class="w wf" d="M470 574 L470 604"/><path class="w wf" d="M470 670 L470 838"/><path class="w wf" d="M170 220 L760 220"/><path class="w wf" d="M760 220 L880 220"/><path class="w wf" d="M760 220 L760 236"/><path class="w wf" d="M760 302 L760 838"/><path class="w wf" d="M880 220 L880 236"/><path class="w wf" d="M880 302 L880 838"/><path class="w wn" d="M170 898 L170 930"/><path class="w wn" d="M470 898 L470 930"/><path class="w wn" d="M760 898 L760 930"/><path class="w wn" d="M880 898 L880 930"/><path class="w wn" d="M90 930 L170 930"/><path class="w wn" d="M170 930 L470 930"/><path class="w wn" d="M470 930 L760 930"/><path class="w wn" d="M760 930 L880 930"/><text class="t name" x="80" y="936" text-anchor="end" style="fill:var(--neutro)">N</text><path id="fl0" class="flow" d="M170 34 L170 58"/><path id="fl1" class="flow" d="M170 58 L170 200"/><path id="fl2" class="flow" d="M170 200 L170 220"/><path id="fl3" class="flow" d="M170 220 L170 236"/><path id="fl4" class="flow" d="M170 236 L170 302"/><path id="fl5" class="flow" d="M170 302 L170 350"/><path id="fl6" class="flow" d="M170 350 L170 416"/><path id="fl7" class="flow" d="M170 416 L170 448"/><path id="fl8" class="flow" d="M170 448 L280 448"/><path id="fl9" class="flow" d="M280 448 L470 448"/><path id="fl10" class="flow" d="M470 448 L580 448"/><path id="fl11" class="flow" d="M170 448 L170 478"/><path id="fl12" class="flow" d="M280 448 L280 478"/><path id="fl13" class="flow" d="M470 448 L470 478"/><path id="fl14" class="flow" d="M580 448 L580 478"/><path id="fl15" class="flow" d="M170 478 L170 544"/><path id="fl16" class="flow" d="M280 478 L280 544"/><path id="fl17" class="flow" d="M170 544 L170 574"/><path id="fl18" class="flow" d="M280 544 L280 574"/><path id="fl19" class="flow" d="M280 574 L170 574"/><path id="fl20" class="flow" d="M170 574 L170 604"/><path id="fl21" class="flow" d="M170 604 L170 670"/><path id="fl22" class="flow" d="M170 670 L170 838"/><path id="fl23" class="flow" d="M170 838 L170 898"/><path id="fl24" class="flow" d="M470 478 L470 544"/><path id="fl25" class="flow" d="M580 478 L580 544"/><path id="fl26" class="flow" d="M470 544 L470 574"/><path id="fl27" class="flow" d="M580 544 L580 574"/><path id="fl28" class="flow" d="M580 574 L470 574"/><path id="fl29" class="flow" d="M470 574 L470 604"/><path id="fl30" class="flow" d="M470 604 L470 670"/><path id="fl31" class="flow" d="M470 670 L470 838"/><path id="fl32" class="flow" d="M470 838 L470 898"/><path id="fl33" class="flow" d="M170 220 L760 220"/><path id="fl34" class="flow" d="M760 220 L880 220"/><path id="fl35" class="flow" d="M760 220 L760 236"/><path id="fl36" class="flow" d="M760 236 L760 302"/><path id="fl37" class="flow" d="M760 302 L760 838"/><path id="fl38" class="flow" d="M760 838 L760 898"/><path id="fl39" class="flow" d="M880 220 L880 236"/><path id="fl40" class="flow" d="M880 236 L880 302"/><path id="fl41" class="flow" d="M880 302 L880 838"/><path id="fl42" class="flow" d="M880 838 L880 898"/><path id="fl43" class="flow" d="M170 898 L170 930"/><path id="fl44" class="flow" d="M470 898 L470 930"/><path id="fl45" class="flow" d="M760 898 L760 930"/><path id="fl46" class="flow" d="M880 898 L880 930"/><path id="fl47" class="flow" d="M90 930 L170 930"/><path id="fl48" class="flow" d="M170 930 L470 930"/><path id="fl49" class="flow" d="M470 930 L760 930"/><path id="fl50" class="flow" d="M760 930 L880 930"/><g id="g_Q2" class="hit" tabindex="0" role="button" aria-label="Magnetotérmico -Q2: abrir o cerrar"><rect class="hitbox" x="88" y="50" width="120" height="156"/><line class="sym" x1="170" y1="58" x2="170" y2="76"/><line class="sym" x1="162" y1="68" x2="178" y2="84" style="stroke-width:2.4"/><line class="sym" x1="162" y1="84" x2="178" y2="68" style="stroke-width:2.4"/><line id="bl_d1" class="sym blade" x1="170" y1="110" x2="170" y2="78" style="transform-origin:170px 110px"/><line class="sym" x1="170" y1="110" x2="170" y2="124"/><rect class="symf" x="156" y="124" width="28" height="30"/><path class="sym" d="M170 124 V135 H178 V143 H170 V154" style="stroke-width:2.4"/><line class="sym" x1="170" y1="154" x2="170" y2="162"/><rect class="symf" x="156" y="162" width="28" height="26"/><text class="t" x="170" y="180" text-anchor="middle" style="font-size:13px;font-weight:700">I&gt;</text><line class="sym" x1="170" y1="188" x2="170" y2="200"/><g id="ac_d1" class="blade"><line class="dash" x1="120" y1="94" x2="162" y2="94"/><line class="sym" x1="120" y1="82" x2="120" y2="106"/></g><text class="t" x="178" y="58">1</text><text class="t" x="178" y="214">2</text><text class="t name" x="110" y="100" text-anchor="end">-Q2</text></g><g id="gF1" class="hit" tabindex="0" role="button" aria-label="Relé térmico -F1: provocar o quitar la sobrecarga"><rect class="hitbox" x="42" y="228" width="162" height="82"/><line class="sym" x1="170" y1="236" x2="170" y2="256"/><line class="sym" x1="170" y1="286" x2="170" y2="302"/><line class="sym" x1="170" y1="256" x2="188" y2="256"/><line id="bl_d2" class="sym blade" x1="170" y1="286" x2="192" y2="250" style="transform-origin:170px 286px"/><text class="t" x="178" y="234">95</text><text class="t" x="178" y="316">96</text><rect class="symf" x="100" y="258" width="24" height="24"/><path class="sym" d="M112 258 V265 H119 V275 H112 V282" style="stroke-width:2.2"/><line class="dash" x1="124" y1="270" x2="178" y2="270"/><text class="t name" x="92" y="276" text-anchor="end">-F1</text></g><g id="g_S1" class="hit" tabindex="0" role="button" aria-label="Pulsador de paro -S1"><rect class="hitbox" x="60" y="342" width="144" height="82"/><line class="sym" x1="170" y1="350" x2="170" y2="370"/><line class="sym" x1="170" y1="400" x2="170" y2="416"/><line class="sym" x1="170" y1="370" x2="188" y2="370"/><line id="bl_d3" class="sym blade" x1="170" y1="400" x2="192" y2="364" style="transform-origin:170px 400px"/><text class="t" x="178" y="348">1</text><text class="t" x="178" y="430">2</text><g id="ac_d3" class="blade"><line class="dash" x1="120" y1="384" x2="178" y2="384"/><path class="sym" d="M128 373 H120 V395 H128"/></g><text class="t name" x="110" y="390" text-anchor="end">-S1</text></g><g id="g_S2" class="hit" tabindex="0" role="button" aria-label="Pulsador de marcha -S2"><rect class="hitbox" x="60" y="470" width="144" height="82"/><line class="sym" x1="170" y1="478" x2="170" y2="498"/><line class="sym" x1="170" y1="528" x2="170" y2="544"/><line id="bl_d4" class="sym blade" x1="170" y1="528" x2="150" y2="496" style="transform-origin:170px 528px"/><text class="t" x="178" y="476">3</text><text class="t" x="178" y="558">4</text><g id="ac_d4" class="blade"><line class="dash" x1="120" y1="512" x2="160" y2="512"/><path class="sym" d="M128 501 H120 V523 H128"/></g><text class="t name" x="110" y="518" text-anchor="end">-S2</text></g><line class="sym" x1="280" y1="478" x2="280" y2="498"/><line class="sym" x1="280" y1="528" x2="280" y2="544"/><line id="bl_d5" class="sym blade" x1="280" y1="528" x2="260" y2="496" style="transform-origin:280px 528px"/><text class="t" x="288" y="476">13</text><text class="t" x="288" y="558">14</text><text class="t name" x="252" y="518" text-anchor="end">-KM1</text><line class="sym" x1="170" y1="604" x2="170" y2="624"/><line class="sym" x1="170" y1="654" x2="170" y2="670"/><line class="sym" x1="170" y1="624" x2="188" y2="624"/><line id="bl_d6" class="sym blade" x1="170" y1="654" x2="192" y2="618" style="transform-origin:170px 654px"/><text class="t" x="178" y="602">61</text><text class="t" x="178" y="684">62</text><text class="t name" x="142" y="644" text-anchor="end">-KM2</text><line class="sym" x1="170" y1="838" x2="170" y2="856"/><line class="sym" x1="170" y1="880" x2="170" y2="898"/><rect id="cf_d7" class="symf coilfill" x="142" y="856" width="56" height="24"/><text class="t" x="178" y="850">A1</text><text class="t" x="178" y="896">A2</text><text class="t name" x="132" y="874" text-anchor="end">-KM1</text><g id="g_S3" class="hit" tabindex="0" role="button" aria-label="Pulsador de marcha -S3"><rect class="hitbox" x="360" y="470" width="144" height="82"/><line class="sym" x1="470" y1="478" x2="470" y2="498"/><line class="sym" x1="470" y1="528" x2="470" y2="544"/><line id="bl_d8" class="sym blade" x1="470" y1="528" x2="450" y2="496" style="transform-origin:470px 528px"/><text class="t" x="478" y="476">3</text><text class="t" x="478" y="558">4</text><g id="ac_d8" class="blade"><line class="dash" x1="420" y1="512" x2="460" y2="512"/><path class="sym" d="M428 501 H420 V523 H428"/></g><text class="t name" x="410" y="518" text-anchor="end">-S3</text></g><line class="sym" x1="580" y1="478" x2="580" y2="498"/><line class="sym" x1="580" y1="528" x2="580" y2="544"/><line id="bl_d9" class="sym blade" x1="580" y1="528" x2="560" y2="496" style="transform-origin:580px 528px"/><text class="t" x="588" y="476">13</text><text class="t" x="588" y="558">14</text><text class="t name" x="552" y="518" text-anchor="end">-KM2</text><line class="sym" x1="470" y1="604" x2="470" y2="624"/><line class="sym" x1="470" y1="654" x2="470" y2="670"/><line class="sym" x1="470" y1="624" x2="488" y2="624"/><line id="bl_d10" class="sym blade" x1="470" y1="654" x2="492" y2="618" style="transform-origin:470px 654px"/><text class="t" x="478" y="602">61</text><text class="t" x="478" y="684">62</text><text class="t name" x="442" y="644" text-anchor="end">-KM1</text><line class="sym" x1="470" y1="838" x2="470" y2="856"/><line class="sym" x1="470" y1="880" x2="470" y2="898"/><rect id="cf_d11" class="symf coilfill" x="442" y="856" width="56" height="24"/><text class="t" x="478" y="850">A1</text><text class="t" x="478" y="896">A2</text><text class="t name" x="432" y="874" text-anchor="end">-KM2</text><line class="sym" x1="760" y1="236" x2="760" y2="256"/><line class="sym" x1="760" y1="286" x2="760" y2="302"/><line id="bl_d12" class="sym blade" x1="760" y1="286" x2="740" y2="254" style="transform-origin:760px 286px"/><text class="t" x="768" y="234">53</text><text class="t" x="768" y="316">54</text><text class="t name" x="732" y="276" text-anchor="end">-KM1</text><circle id="gl_d13" class="glow" cx="760" cy="868" r="30" style="fill:#8FE08F"/><line class="sym" x1="760" y1="838" x2="760" y2="850"/><line class="sym" x1="760" y1="886" x2="760" y2="898"/><circle class="symf" cx="760" cy="868" r="18" style="fill:transparent"/><line class="sym" x1="747" y1="855" x2="773" y2="881"/><line class="sym" x1="747" y1="881" x2="773" y2="855"/><text class="t" x="768" y="844">X1</text><text class="t" x="768" y="904">X2</text><text class="t name" x="724" y="874" text-anchor="end">-H1</text><line class="sym" x1="880" y1="236" x2="880" y2="256"/><line class="sym" x1="880" y1="286" x2="880" y2="302"/><line id="bl_d14" class="sym blade" x1="880" y1="286" x2="860" y2="254" style="transform-origin:880px 286px"/><text class="t" x="888" y="234">53</text><text class="t" x="888" y="316">54</text><text class="t name" x="852" y="276" text-anchor="end">-KM2</text><circle id="gl_d15" class="glow" cx="880" cy="868" r="30" style="fill:#9CC8F0"/><line class="sym" x1="880" y1="838" x2="880" y2="850"/><line class="sym" x1="880" y1="886" x2="880" y2="898"/><circle class="symf" cx="880" cy="868" r="18" style="fill:transparent"/><line class="sym" x1="867" y1="855" x2="893" y2="881"/><line class="sym" x1="867" y1="881" x2="893" y2="855"/><text class="t" x="888" y="844">X1</text><text class="t" x="888" y="904">X2</text><text class="t name" x="844" y="874" text-anchor="end">-H2</text><circle cx="170" cy="220" r="5" fill="var(--fase)"/><circle cx="170" cy="448" r="5" fill="var(--fase)"/><circle cx="280" cy="448" r="5" fill="var(--fase)"/><circle cx="470" cy="448" r="5" fill="var(--fase)"/><circle cx="170" cy="574" r="5" fill="var(--fase)"/><circle cx="470" cy="574" r="5" fill="var(--fase)"/><circle cx="760" cy="220" r="5" fill="var(--fase)"/><circle cx="170" cy="930" r="5" fill="var(--neutro)"/><circle cx="470" cy="930" r="5" fill="var(--neutro)"/><circle cx="760" cy="930" r="5" fill="var(--neutro)"/></svg></div><p class="swipe">Desliza el esquema hacia los lados para verlo entero →</p></div>
+    <div class="side"><div class="card"><div style="display:flex;gap:14px;align-items:center"><svg class="motor" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#E9EAEC" stroke="#444" stroke-width="3"/>
+<g id="rotorR" style="transform-origin:32px 32px;display:none"><path d="M32 8 A24 24 0 0 1 56 32" fill="none" stroke="#1F4E79" stroke-width="5"/><path d="M50 24 L56 34 L62 24 Z" fill="#1F4E79"/></g><g id="rotorL" style="transform-origin:32px 32px;display:none"><path d="M32 8 A24 24 0 0 0 8 32" fill="none" stroke="#1F4E79" stroke-width="5"/><path d="M14 24 L8 34 L2 24 Z" fill="#1F4E79"/></g>
+<text x="32" y="38" text-anchor="middle" font-family="Atkinson Hyperlegible,Verdana,sans-serif" font-weight="700" font-size="15" fill="#222">M</text></svg><div><div id="stxt" class="state stop"></div><div class="leds" style="margin-top:6px"><span class="led"><span data-led="KM1" class="dot k"></span>KM1</span><span class="led"><span data-led="KM2" class="dot k"></span>KM2</span></div></div></div></div><div class="card"><div class="controls"><button id="b_S2" class="g" aria-pressed="false">Derechas<span class="small">-S2 · tecla D</span></button><button id="b_S3" class="g" aria-pressed="false">Izquierdas<span class="small">-S3 · tecla I</span></button><button id="b_S1" class="r" aria-pressed="false">Paro<span class="small">-S1 · tecla P</span></button></div><div class="row" style="justify-content:space-between"><button id="bOver" style="padding:9px 12px">Provocar sobrecarga (-F1)</button><button id="bq_Q2" style="padding:9px 12px">Abrir -Q2</button></div></div></div>
+  </div>
+  <div class="boxes">
+    <div class="card explain"><h2>Qué está pasando</h2><div id="explain" aria-live="polite"></div></div>
+    <div class="card idea"><h2>Para qué sirve</h2><p>Es el mando de un motor que tiene que girar <b>en los dos sentidos</b>: un portón, un polipasto, una cinta que va y viene.</p><p>El <b>enclavamiento</b> con los 61-62 impide que entren los dos contactores a la vez: si entraran, L1 y L3 harían cortocircuito.</p></div>
+  </div>
+  <p class="foot"><span class="pin">Doble clic</span> en un pulsador (en el esquema o en su botón) lo deja <b>fijado</b>; un clic más lo suelta. Los puntos amarillos que se mueven son la <b>corriente</b>. Toca en el esquema -Q2, el térmico <b>-F1</b> y los pulsadores. Teclado: <kbd>D</kbd> derechas, <kbd>I</kbd> izquierdas, <kbd>P</kbd> paro, <kbd>Esc</kbd> volver.</p>
+  <a class="nextbig" href="p5_1b_cambio_directo.html">Siguiente: P5.1b Inversión de giro con cambio directo →</a>
+</main>
+<script>
+window.PAGE = {"edges": [{"t": "w", "a": "L", "b": "170,58", "d": "M170 34 L170 58", "dr": "M170 58 L170 34"}, {"t": "q", "a": "170,58", "b": "170,200", "d": "M170 58 L170 200", "dr": "M170 200 L170 58", "id": "Q2"}, {"t": "w", "a": "170,200", "b": "170,220", "d": "M170 200 L170 220", "dr": "M170 220 L170 200"}, {"t": "w", "a": "170,220", "b": "170,236", "d": "M170 220 L170 236", "dr": "M170 236 L170 220"}, {"t": "nc", "a": "170,236", "b": "170,302", "d": "M170 236 L170 302", "dr": "M170 302 L170 236", "ctl": "F1", "rmode": "open"}, {"t": "w", "a": "170,302", "b": "170,350", "d": "M170 302 L170 350", "dr": "M170 350 L170 302"}, {"t": "nc", "a": "170,350", "b": "170,416", "d": "M170 350 L170 416", "dr": "M170 416 L170 350", "ctl": "S1", "rmode": "open"}, {"t": "w", "a": "170,416", "b": "170,448", "d": "M170 416 L170 448", "dr": "M170 448 L170 416"}, {"t": "w", "a": "170,448", "b": "280,448", "d": "M170 448 L280 448", "dr": "M280 448 L170 448"}, {"t": "w", "a": "280,448", "b": "470,448", "d": "M280 448 L470 448", "dr": "M470 448 L280 448"}, {"t": "w", "a": "470,448", "b": "580,448", "d": "M470 448 L580 448", "dr": "M580 448 L470 448"}, {"t": "w", "a": "170,448", "b": "170,478", "d": "M170 448 L170 478", "dr": "M170 478 L170 448"}, {"t": "w", "a": "280,448", "b": "280,478", "d": "M280 448 L280 478", "dr": "M280 478 L280 448"}, {"t": "w", "a": "470,448", "b": "470,478", "d": "M470 448 L470 478", "dr": "M470 478 L470 448"}, {"t": "w", "a": "580,448", "b": "580,478", "d": "M580 448 L580 478", "dr": "M580 478 L580 448"}, {"t": "no", "a": "170,478", "b": "170,544", "d": "M170 478 L170 544", "dr": "M170 544 L170 478", "ctl": "S2", "rmode": "open"}, {"t": "no", "a": "280,478", "b": "280,544", "d": "M280 478 L280 544", "dr": "M280 544 L280 478", "ctl": "KM1", "rmode": "open"}, {"t": "w", "a": "170,544", "b": "170,574", "d": "M170 544 L170 574", "dr": "M170 574 L170 544"}, {"t": "w", "a": "280,544", "b": "280,574", "d": "M280 544 L280 574", "dr": "M280 574 L280 544"}, {"t": "w", "a": "280,574", "b": "170,574", "d": "M280 574 L170 574", "dr": "M170 574 L280 574"}, {"t": "w", "a": "170,574", "b": "170,604", "d": "M170 574 L170 604", "dr": "M170 604 L170 574"}, {"t": "nc", "a": "170,604", "b": "170,670", "d": "M170 604 L170 670", "dr": "M170 670 L170 604", "ctl": "KM2", "rmode": "open"}, {"t": "w", "a": "170,670", "b": "170,838", "d": "M170 670 L170 838", "dr": "M170 838 L170 670"}, {"t": "load", "a": "170,838", "b": "170,898", "d": "M170 838 L170 898", "dr": "M170 898 L170 838", "load": true, "id": "KM1"}, {"t": "no", "a": "470,478", "b": "470,544", "d": "M470 478 L470 544", "dr": "M470 544 L470 478", "ctl": "S3", "rmode": "open"}, {"t": "no", "a": "580,478", "b": "580,544", "d": "M580 478 L580 544", "dr": "M580 544 L580 478", "ctl": "KM2", "rmode": "open"}, {"t": "w", "a": "470,544", "b": "470,574", "d": "M470 544 L470 574", "dr": "M470 574 L470 544"}, {"t": "w", "a": "580,544", "b": "580,574", "d": "M580 544 L580 574", "dr": "M580 574 L580 544"}, {"t": "w", "a": "580,574", "b": "470,574", "d": "M580 574 L470 574", "dr": "M470 574 L580 574"}, {"t": "w", "a": "470,574", "b": "470,604", "d": "M470 574 L470 604", "dr": "M470 604 L470 574"}, {"t": "nc", "a": "470,604", "b": "470,670", "d": "M470 604 L470 670", "dr": "M470 670 L470 604", "ctl": "KM1", "rmode": "open"}, {"t": "w", "a": "470,670", "b": "470,838", "d": "M470 670 L470 838", "dr": "M470 838 L470 670"}, {"t": "load", "a": "470,838", "b": "470,898", "d": "M470 838 L470 898", "dr": "M470 898 L470 838", "load": true, "id": "KM2"}, {"t": "w", "a": "170,220", "b": "760,220", "d": "M170 220 L760 220", "dr": "M760 220 L170 220"}, {"t": "w", "a": "760,220", "b": "880,220", "d": "M760 220 L880 220", "dr": "M880 220 L760 220"}, {"t": "w", "a": "760,220", "b": "760,236", "d": "M760 220 L760 236", "dr": "M760 236 L760 220"}, {"t": "no", "a": "760,236", "b": "760,302", "d": "M760 236 L760 302", "dr": "M760 302 L760 236", "ctl": "KM1", "rmode": "open"}, {"t": "w", "a": "760,302", "b": "760,838", "d": "M760 302 L760 838", "dr": "M760 838 L760 302"}, {"t": "load", "a": "760,838", "b": "760,898", "d": "M760 838 L760 898", "dr": "M760 898 L760 838", "load": true, "id": "H1"}, {"t": "w", "a": "880,220", "b": "880,236", "d": "M880 220 L880 236", "dr": "M880 236 L880 220"}, {"t": "no", "a": "880,236", "b": "880,302", "d": "M880 236 L880 302", "dr": "M880 302 L880 236", "ctl": "KM2", "rmode": "open"}, {"t": "w", "a": "880,302", "b": "880,838", "d": "M880 302 L880 838", "dr": "M880 838 L880 302"}, {"t": "load", "a": "880,838", "b": "880,898", "d": "M880 838 L880 898", "dr": "M880 898 L880 838", "load": true, "id": "H2"}, {"t": "w", "a": "170,898", "b": "170,930", "d": "M170 898 L170 930", "dr": "M170 930 L170 898"}, {"t": "w", "a": "470,898", "b": "470,930", "d": "M470 898 L470 930", "dr": "M470 930 L470 898"}, {"t": "w", "a": "760,898", "b": "760,930", "d": "M760 898 L760 930", "dr": "M760 930 L760 898"}, {"t": "w", "a": "880,898", "b": "880,930", "d": "M880 898 L880 930", "dr": "M880 930 L880 898"}, {"t": "w", "a": "N", "b": "170,930", "d": "M90 930 L170 930", "dr": "M170 930 L90 930"}, {"t": "w", "a": "170,930", "b": "470,930", "d": "M170 930 L470 930", "dr": "M470 930 L170 930"}, {"t": "w", "a": "470,930", "b": "760,930", "d": "M470 930 L760 930", "dr": "M760 930 L470 930"}, {"t": "w", "a": "760,930", "b": "880,930", "d": "M760 930 L880 930", "dr": "M880 930 L760 930"}], "devs": [{"t": "q", "key": "d1", "id": "Q2"}, {"t": "nc", "key": "d2", "ctl": "F1", "btn": false, "rm": null}, {"t": "nc", "key": "d3", "ctl": "S1", "btn": true, "rm": null}, {"t": "no", "key": "d4", "ctl": "S2", "btn": true, "rm": null}, {"t": "no", "key": "d5", "ctl": "KM1", "btn": false, "rm": null}, {"t": "nc", "key": "d6", "ctl": "KM2", "btn": false, "rm": null}, {"t": "coil", "key": "d7", "id": "KM1"}, {"t": "no", "key": "d8", "ctl": "S3", "btn": true, "rm": null}, {"t": "no", "key": "d9", "ctl": "KM2", "btn": false, "rm": null}, {"t": "nc", "key": "d10", "ctl": "KM1", "btn": false, "rm": null}, {"t": "coil", "key": "d11", "id": "KM2"}, {"t": "no", "key": "d12", "ctl": "KM1", "btn": false, "rm": null}, {"t": "lamp", "key": "d13", "id": "H1"}, {"t": "no", "key": "d14", "ctl": "KM2", "btn": false, "rm": null}, {"t": "lamp", "key": "d15", "id": "H2"}], "buttons": ["S1", "S2", "S3", "F1"], "coils": ["KM1", "KM2"], "qs": ["Q2"], "removables": [], "keys": {"d": "S2", "i": "S3", "p": "S1"}};
+
+function fzUpd(st){
+  var g = function(id){ return document.getElementById(id); }, both = st.coil.KM1 && st.coil.KM2;
+  ['KM1','KM2'].forEach(function(k){ var on = !!st.coil[k];
+    for (var i = 0; i < 3; i++){ var b = g('fzb_' + k + '_' + i); if (b) b.style.transform = on ? 'rotate(32deg)' : '';
+      var f = g('fz_' + k + '_' + i); if (f) f.classList.toggle('on', on && !both); } });
+  var any = !!(st.coil.KM1 || st.coil.KM2);
+  document.querySelectorAll('.fzO').forEach(function(e){ e.classList.toggle('live', any); });
+  document.querySelectorAll('.fzK1').forEach(function(e){ e.classList.toggle('live', !!st.coil.KM1); });
+  document.querySelectorAll('.fzK2').forEach(function(e){ e.classList.toggle('live', !!st.coil.KM2); });
+  var r = g('fzR'), l = g('fzL');
+  if (r) r.style.display = (st.coil.KM1 && !both) ? '' : 'none';
+  if (l) l.style.display = (st.coil.KM2 && !both) ? '' : 'none';
+  for (var j = 0; j < 3; j++){ var e = g('fzF_' + j); if (e) e.style.fill = st.btn.F1 ? '#FFC58A' : ''; }
+}
+
+var T = {}, TIM = [], VIAJE = 4, pos = 0, lastT = null, dirC = 0, HASCARRO = false;
+var $ = function(id){ return document.getElementById(id); };
+function fmt(s){ return s.toFixed(1).replace('.', ',') + ' s'; }
+function left(st, c){ if (st.tm[c] == null || st.ext[c + 't']) return null; return Math.max(0, T[c] - (performance.now() - st.tm[c]) / 1000); }
+function timerCoil(st, c){ if (TIM.indexOf(c) < 0) return; if (st.coil[c]) st.tm[c] = performance.now(); else { st.tm[c] = null; st.ext[c + 't'] = false; } }
+function fcUpd(st){ if (!HASCARRO) return false; var a = pos <= 0.0005, b = pos >= 0.9995, ch = (a !== st.ext.FC1) || (b !== st.ext.FC2); st.ext.FC1 = a; st.ext.FC2 = b; return ch; }
+function drawCarro(st){
+  TIM.forEach(function(c){ var l = left(st, c), e = $('cd_' + c), d = $('cdx_' + c);
+    if (e) e.textContent = l === null ? '' : fmt(l);
+    if (d) d.textContent = l === null ? (st.ext[c + 't'] ? 'ya ha contado' : '') : 'faltan ' + fmt(l); });
+  if (!HASCARRO) return;
+  $('carro').setAttribute('transform', 'translate(' + (88 + pos * 464).toFixed(1) + ' 0)');
+  $('fcb1').classList.toggle('on', !!st.ext.FC1); $('fc1box').classList.toggle('on', !!st.ext.FC1);
+  $('fcb2').classList.toggle('on', !!st.ext.FC2); $('fc2box').classList.toggle('on', !!st.ext.FC2);
+  $('carroDir').textContent = dirC > 0 ? '→' : dirC < 0 ? '←' : '';
+}
+function tick(now){
+  var P = PAGE, st = P.st; if (!st){ requestAnimationFrame(tick); return; }
+  var dt = lastT === null ? 0 : Math.min(0.2, (now - lastT) / 1000); lastT = now;
+  var ch = false;
+  TIM.forEach(function(c){ if (st.tm[c] != null && !st.ext[c + 't'] && (now - st.tm[c]) / 1000 >= T[c]){ st.ext[c + 't'] = true; st.last = c + 'fin'; ch = true; } });
+  dirC = (st.coil.KM1 && !st.coil.KM2) ? 1 : (st.coil.KM2 && !st.coil.KM1) ? -1 : 0;
+  if (HASCARRO && dirC){ pos = Math.min(1, Math.max(0, pos + dirC * dt / VIAJE)); if (fcUpd(st)){ ch = true; st.last = 'fc'; } }
+  if (ch) P.settle(); else drawCarro(st);
+  requestAnimationFrame(tick);
+}
+function motorStatus(st){
+  var a = st.coil.KM1, b = st.coil.KM2, dir = (a && !b) ? 'R' : (b && !a) ? 'L' : '';
+  [['rotorR','R','spinR'],['rotorL','L','spinL']].forEach(function(q){ var e = $(q[0]); if (!e) return; e.style.display = dir === q[1] ? '' : 'none'; e.classList.toggle(q[2], dir === q[1]); });
+  document.querySelectorAll('[data-led]').forEach(function(d){ var k = d.getAttribute('data-led'); d.classList.toggle('on', !!st.coil[k]); });
+  return dir;
+}
+
+var DIRECTO = false;
+PAGE.extra = [
+  { el:'bOver', fn:function(st){ st.btn.F1 = !st.btn.F1; st.last = st.btn.F1 ? 'over' : 'rearme'; } },
+  { el:'gF1', fn:function(st){ st.btn.F1 = !st.btn.F1; st.last = st.btn.F1 ? 'over' : 'rearme'; } }
+];
+PAGE.onpress = function(st, b, down){ if (down && (b === 'S2' || b === 'S3')) st.prev = st.coil.KM1 ? 'R' : st.coil.KM2 ? 'L' : ''; };
+PAGE.status = function(st, R, $$){
+  var d = motorStatus(st), s = $('stxt');
+  s.textContent = d === 'R' ? 'Gira a derechas' : d === 'L' ? 'Gira a izquierdas' : 'Parado'; s.className = 'state ' + (d ? 'run' : 'stop');
+  $('bOver').textContent = st.btn.F1 ? 'Rearmar el térmico -F1' : 'Provocar sobrecarga (-F1)';
+};
+PAGE.msg = function(st, R){
+  var B = st.btn, a = st.coil.KM1, b = st.coil.KM2;
+  if (!st.q.Q2) return '<b>-Q2 abierto:</b> el mando se queda sin tensión. Ciérralo tocándolo en el esquema.';
+  if (B.F1) return '<b>Sobrecarga:</b> el térmico -F1 abre su <span class="k">95-96</span> y se para el motor, gire hacia donde gire. Rearma el térmico.';
+  if (B.S1) return '<b>Paro -S1:</b> corta los dos sentidos. Al soltarlo, el motor sigue parado hasta otra marcha.';
+  if (B.S2 && B.S3){ if (DIRECTO) return '<b>-S2 y -S3 a la vez:</b> el NC 1-2 de -S3 corta la rama de -KM1 y el de -S2, la de -KM2. <b>No entra ninguno.</b>';
+    return '<b>-S2 y -S3 a la vez:</b> entra el primero que llegó; el otro no puede: su 61-62 está abierto (enclavamiento).'; }
+  if (DIRECTO && B.S3 && b && st.prev === 'R') return '<b>Cambio directo:</b> el <span class="k">NC 1-2 de -S3</span> ha abierto la rama de -KM1, que ha caído y ha cerrado su 61-62. Su <span class="k">NA 3-4</span> ha dado paso a -KM2: ya gira a izquierdas.';
+  if (DIRECTO && B.S2 && a && st.prev === 'L') return '<b>Cambio directo:</b> el <span class="k">NC 1-2 de -S2</span> ha abierto la rama de -KM2, que ha caído y ha cerrado su 61-62. Su <span class="k">NA 3-4</span> ha dado paso a -KM1: ya gira a derechas.';
+  if (!DIRECTO && B.S3 && a) return '<b>Pulsas -S3 con el motor a derechas:</b> no pasa nada. El <span class="k">61-62 de -KM1</span> está abierto y -KM2 no puede entrar. Para cambiar de sentido, pulsa antes el paro <b>-S1</b>.';
+  if (!DIRECTO && B.S2 && b) return '<b>Pulsas -S2 con el motor a izquierdas:</b> no pasa nada. El <span class="k">61-62 de -KM2</span> está abierto y -KM1 no puede entrar. Para cambiar de sentido, pulsa antes el paro <b>-S1</b>.';
+  if (a) return '<b>Gira a derechas (-KM1)</b>, realimentado con su <span class="k">13-14</span>. Su <span class="k">61-62</span> está abierto: -KM2 no puede entrar.' + (DIRECTO ? ' Pulsa -S3 para cambiar de sentido directamente.' : ' Para cambiar de sentido, primero -S1.');
+  if (b) return '<b>Gira a izquierdas (-KM2)</b>, realimentado con su <span class="k">13-14</span>. Su <span class="k">61-62</span> está abierto: -KM1 no puede entrar.' + (DIRECTO ? ' Pulsa -S2 para cambiar de sentido directamente.' : ' Para cambiar de sentido, primero -S1.');
+  return 'Motor parado. Pulsa <b>-S2</b> para girar a derechas o <b>-S3</b> para girar a izquierdas.';
+};
+
+</script>
+<script>(function(){ // trazos de "cable con tensión" sobre cada cable
+  var P = window.PAGE, svg = document.getElementById('mando'); if (!P || !svg) return;
+  var first = svg.querySelector('.flow');
+  P.edges.forEach(function(e, i){
+    if (e.t !== 'w' || !e.d || document.getElementById('w' + i)) return;
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', e.d); p.setAttribute('id', 'w' + i); p.setAttribute('class', 'wlive');
+    svg.insertBefore(p, first);
+  });
+})();
+
+(function(){
+var P = window.PAGE, $ = function(id){ return document.getElementById(id); };
+var st = { btn:{}, coil:{}, q:{}, rm:{}, last:'inicio', on:{} , trip:false, ext:{}, tm:{} };
+var latched = {}, lastDown = {}, skipUp = {};
+P.buttons.forEach(function(b){ st.btn[b] = false; });
+P.coils.forEach(function(c){ st.coil[c] = false; });
+P.qs.forEach(function(q){ st.q[q] = true; });
+(P.removables||[]).forEach(function(r){ st.rm[r.id] = false; });
+if (P.init) P.init(st);
+function ctlOn(c){ if (st.ext.hasOwnProperty(c)) return st.ext[c]; return st.btn.hasOwnProperty(c) ? st.btn[c] : !!st.coil[c]; }
+function closed(e){
+  if (e.t === 'w') return true;
+  if (e.t === 'q') return st.q[e.id];
+  if (e.rm && st.rm[e.rm]) return e.rmode === 'bridge';
+  var a = ctlOn(e.ctl);
+  if (e.t === 'no') return a;
+  if (e.t === 'nc') return !a;
+  if (e.t === 'cona') return a;
+  if (e.t === 'conc') return !a;
+  return false;
+}
+var E = P.edges;
+function adj(filter){ var m = {}; E.forEach(function(e, i){ if (e.load || !filter(e)) return; (m[e.a]=m[e.a]||[]).push([e.b,i]); (m[e.b]=m[e.b]||[]).push([e.a,i]); }); return m; }
+function bfs(m, s, avoid){ var seen = {}; seen[s] = 0; var q = [s]; if (avoid) seen[avoid] = -1;
+  while (q.length){ var u = q.shift(); (m[u]||[]).forEach(function(p){ if (!(p[0] in seen)){ seen[p[0]] = seen[u] + 1; q.push(p[0]); } }); }
+  if (avoid) delete seen[avoid]; return seen; }
+function compute(){
+  var m = adj(closed), fromL = bfs(m, 'L'), toN = bfs(m, 'N');
+  var loads = {}, flows = {};
+  E.forEach(function(e, i){ if (e.load){ var on = (e.a in fromL) && (e.b in toN); loads[e.id] = on; if (on) flows[i] = 1; } });
+  var tops = [], bots = [];
+  E.forEach(function(e){ if (e.load && loads[e.id]){ tops.push(e.a); bots.push(e.b); } });
+  E.forEach(function(e, i){
+    if (e.load || !closed(e)) return;
+    function side(src, targets){
+      for (var k = 0; k < targets.length; k++){
+        var t = targets[k];
+        var a1 = bfs(m, src, e.b), b1 = bfs(m, e.b, e.a);
+        if ((e.a in a1 || e.a === src) && (t in b1 || t === e.b)) return 1;
+        var a2 = bfs(m, src, e.a), b2 = bfs(m, e.a, e.b);
+        if ((e.b in a2 || e.b === src) && (t in b2 || t === e.a)) return -1;
+      }
+      return 0;
+    }
+    var d = side('L', tops); if (!d){ d = -side('N', bots); }
+    if (d) flows[i] = d;
+  });
+  return { loads: loads, flows: flows, live: fromL };
+}
+var timer = null, R = null;
+function settle(){
+  // Contactores y relés cambian al instante (un toque corto en un paro ya actúa).
+  for (var n = 0; n < 40; n++){
+    R = compute();
+    var ch = null;
+    for (var k = 0; k < P.coils.length; k++){ var c = P.coils[k]; if (!!R.loads[c] !== !!st.coil[c]){ ch = c; break; } }
+    if (ch === null) break;
+    st.coil[ch] = !!R.loads[ch]; if (P.after) P.after(st); if (P.coilChange) P.coilChange(st, ch);
+  }
+  R = compute();
+  render();
+}
+function rot(el, deg){ if (el) el.style.transform = 'rotate(' + deg + 'deg)'; }
+function render(){
+  R = R || compute();
+  E.forEach(function(e, i){
+    var wl = $('w' + i); if (wl) wl.classList.toggle('live', e.a in R.live && e.b in R.live);
+    var f = $('fl' + i); if (!f) return;
+    var d = R.flows[i];
+    f.classList.toggle('on', !!d);
+    if (d) f.setAttribute('d', d === -1 ? e.dr : e.d);
+  });
+  P.devs.forEach(function(v){
+    var a = v.ctl ? ctlOn(v.ctl) : false;
+    if (v.t === 'no') rot($('bl_' + v.key), a ? 32 : 0);
+    if (v.t === 'nc') rot($('bl_' + v.key), a ? -45 : 0);
+    if (v.t === 'co') rot($('bl_' + v.key), a ? 64 : 0);
+    if (v.btn){ var ac = $('ac_' + v.key); if (ac) ac.style.transform = a ? 'translateX(12px)' : ''; }
+    if (v.t === 'q'){ rot($('bl_' + v.key), st.q[v.id] ? 0 : -32); $('ac_' + v.key).style.transform = st.q[v.id] ? '' : 'translateX(-10px)'; }
+    if (v.t === 'coil'){ $('cf_' + v.key).style.fill = st.coil[v.id] ? '#FFE9A8' : '#fff'; }
+    if (v.t === 'lamp'){ $('gl_' + v.key).classList.toggle('on', !!R.loads[v.id]); }
+    if (v.rm){ var g = $('rm_' + v.key); g.classList.toggle('off', !!st.rm[v.rm]); $('cut_' + v.key).style.display = st.rm[v.rm] ? '' : 'none';
+      var br = $('br_' + v.key); if (br) br.classList.toggle('on', !!st.rm[v.rm]); }
+  });
+  P.buttons.forEach(function(b){ var el = $('b_' + b); if (el){ el.classList.toggle('on', st.btn[b]); el.classList.toggle('latched', !!latched[b]); el.setAttribute('aria-pressed', st.btn[b]); }
+    var g = $('g_' + b); if (g) g.classList.toggle('latched', !!latched[b]); var g2 = $('g_' + b + '_2'); if (g2) g2.classList.toggle('latched', !!latched[b]); });
+  (P.removables||[]).forEach(function(r){ var c = $('t_' + r.id); if (c) c.checked = !st.rm[r.id]; });
+  P.qs.forEach(function(q){ var b = $('bq_' + q); if (b) b.textContent = (st.q[q] ? 'Abrir ' : 'Cerrar ') + '-' + q; });
+  if (P.status) P.status(st, R, $);
+  if (window.fzUpd) window.fzUpd(st);
+  $('explain').innerHTML = P.msg(st, R);
+}
+function press(b, down){ if (st.btn[b] === down) return; st.btn[b] = down; st.last = b + (down ? 'On' : 'Off'); if (P.onpress) P.onpress(st, b, down); settle(); }
+function hold(el, b){
+  if (!el) return;
+  el.addEventListener('pointerdown', function(e){
+    e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(_){}
+    var now = Date.now();
+    if (latched[b]){ latched[b] = false; skipUp[b] = true; press(b, false); render(); return; }
+    if (now - (lastDown[b] || 0) < 380){ latched[b] = true; skipUp[b] = true; lastDown[b] = 0; press(b, true); render(); return; }
+    lastDown[b] = now; press(b, true);
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){ el.addEventListener(ev, function(){
+    if (skipUp[b]){ if (ev !== 'lostpointercapture') skipUp[b] = false; return; }
+    if (latched[b]) return;
+    press(b, false);
+  }); });
+  el.addEventListener('dblclick', function(e){ e.preventDefault(); });
+  el.addEventListener('keydown', function(e){ if ((e.key === ' ' || e.key === 'Enter') && !e.repeat){ e.preventDefault(); press(b, true); } });
+  el.addEventListener('keyup', function(e){ if ((e.key === ' ' || e.key === 'Enter') && !latched[b]) press(b, false); });
+}
+function click(el, fn){ if (!el) return; el.addEventListener('click', fn); el.addEventListener('keydown', function(e){ if (el.tagName !== 'BUTTON' && (e.key === ' ' || e.key === 'Enter')){ e.preventDefault(); fn(); } }); }
+P.buttons.forEach(function(b){ hold($('b_' + b), b); hold($('g_' + b), b); var e2 = $('g_' + b + '_2'); if (e2) hold(e2, b); });
+P.qs.forEach(function(q){ var f = function(){ st.q[q] = !st.q[q]; st.last = 'q'; settle(); }; click($('bq_' + q), f); click($('g_' + q), f); });
+(P.removables||[]).forEach(function(r){
+  var f = function(){ st.rm[r.id] = !st.rm[r.id]; st.last = 'rm_' + r.id; settle(); };
+  (r.keys||[]).forEach(function(k){ click($('g_' + k), f); });
+  var c = $('t_' + r.id); if (c) c.addEventListener('change', function(){ st.rm[r.id] = !this.checked; st.last = 'rm_' + r.id; settle(); });
+});
+(P.extra||[]).forEach(function(x){ click($(x.el), function(){ x.fn(st); settle(); }); });
+var keymap = P.keys || {};
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' || e.key === 'Backspace'){ var tg = e.target.tagName; if (tg !== 'INPUT' && tg !== 'TEXTAREA' && tg !== 'SELECT') { e.preventDefault(); location.href = 'index.html#practicas'; } } });
+document.addEventListener('keydown', function(e){
+  if (e.repeat) return;
+  var tag = e.target.tagName; if (tag === 'BUTTON' || tag === 'INPUT' || (e.target.getAttribute && e.target.getAttribute('role') === 'button')) return;
+  var k = keymap[e.key.toLowerCase()]; if (!k) return;
+  if (st.btn.hasOwnProperty(k)) press(k, true);
+  else if (st.q.hasOwnProperty(k)){ st.q[k] = !st.q[k]; settle(); }
+  else if (st.rm.hasOwnProperty(k)){ st.rm[k] = !st.rm[k]; st.last = 'rm_' + k; settle(); }
+});
+document.addEventListener('keyup', function(e){ var k = keymap[e.key.toLowerCase()]; if (k && st.btn.hasOwnProperty(k)) press(k, false); });
+P.st = st; P.settle = settle; P.render = render; P.ctlOn = ctlOn;
+settle();
+})();
+</script>
+<script>
+(function(){
+  Object.keys(T).forEach(function(c){ var r = document.getElementById('r_' + c), v = document.getElementById('v_' + c); if (!r) return;
+    function up(){ T[c] = +r.value; v.textContent = T[c] + ' s'; }
+    r.addEventListener('input', up); up(); });
+  requestAnimationFrame(tick);
+})();
+</script>
+<script>(function(){
+  var b = document.getElementById('themeBtn'), r = document.documentElement;
+  function cur(){ var t = r.getAttribute('data-theme'); if (t) return t;
+    return (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  function paint(){ var d = cur() === 'dark'; b.textContent = d ? '\u2600\uFE0F' : '\uD83C\uDF19';
+    b.setAttribute('aria-label', d ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'); b.title = b.getAttribute('aria-label'); }
+  b.addEventListener('click', function(){ var t = cur() === 'dark' ? 'light' : 'dark'; r.setAttribute('data-theme', t);
+    try { localStorage.setItem('tema', t); } catch(e){} paint(); });
+  paint();
+})();</script>
+<script>(function(){ // marca «vista»: esta animación y, en la tira, las que ya se han abierto
+  try {
+    var me = location.pathname.split('/').pop(); if (me && !/\.html$/.test(me)) me += '.html'; if (me) localStorage.setItem('visto:' + me, '1');
+    document.querySelectorAll('.t6nav .steps a').forEach(function(a){
+      if (localStorage.getItem('visto:' + a.getAttribute('href'))) { a.classList.add('seen'); a.title = (a.title ? a.title + ' · ' : '') + 'ya la has visto'; }
+    });
+  } catch(e) {}
+})();</script>
+</body>
+</html>
