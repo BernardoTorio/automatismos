@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P6.2 Prensa con pulsación larga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>:root{--paper:#fff;--bg:#EEF1F4;--ink:#1a1a1a;--muted:#56606b;--flow:#F2B400;--panel:#fff;--line:#cfd6de;--btn:#fff;box-sizing:border-box}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15191e;--ink:#eef1f4;--muted:#a9b3bd;--panel:#1f252c;--line:#36404b;--btn:#262d35}}
+:root[data-theme="dark"]{--bg:#15191e;--ink:#eef1f4;--muted:#a9b3bd;--panel:#1f252c;--line:#36404b;--btn:#262d35}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",Verdana,Arial,sans-serif;font-size:17px;line-height:1.45}
+main{max-width:1500px;margin:0 auto;padding:16px 14px 30px}
+h1{font-size:clamp(1.35rem,2.6vw,1.9rem);margin:0 0 4px;line-height:1.15}
+h2{font-size:1rem;margin:0 0 8px;color:var(--muted)}
+.sub{color:var(--muted);margin:0 0 14px;max-width:90ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
+@media (max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+.grid>*{min-width:0}.sheets{min-width:0;max-width:100%}
+.sheets{display:flex;gap:10px;align-items:flex-start;flex-wrap:nowrap}
+.sheet.fz{flex:0 0 clamp(180px,24%,320px)}
+.sheet.md{flex:1 1 0;min-width:0}
+@media (max-width:760px){.sheets{flex-wrap:wrap}.sheet.fz{flex-basis:100%;max-width:360px}.sheet.md{flex-basis:100%;max-width:100%}}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px;overflow-x:auto}
+.sheet svg{display:block;width:100%;height:auto;max-height:80vh}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card ul,.card ol{margin:4px 0 0;padding-left:20px}.card li{margin:4px 0}
+.below{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-top:14px}
+@media (max-width:1000px){.below{grid-template-columns:1fr}}
+.explain{border-left:6px solid var(--flow)}
+.explain p{margin:4px 0}
+.k{background:#FFF1C2;color:#1a1a1a;border-radius:4px;padding:0 4px;font-weight:700}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;font-weight:700;border-radius:10px;border:2px solid var(--line);background:var(--btn);color:var(--ink);padding:10px 8px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid var(--flow);outline-offset:2px}
+button .small{display:block;font-size:.78rem;font-weight:400;opacity:.8}
+button.b-push{border-color:#2E8B3E}button.b-push.on{background:#2E8B3E;color:#fff}
+button.b-toggle.on{background:#1F4E79;color:#fff;border-color:#1F4E79}
+button.b-trip{border-color:#C0392B}button.b-trip.on{background:#C0392B;color:#fff}
+button.b-q.on{background:#555;color:#fff}
+button.b-speed{width:100%;margin-top:8px}button.b-speed.on{background:#1F4E79;color:#fff}
+.leds{display:flex;flex-wrap:wrap;gap:8px 14px}
+.led{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.95rem}.led small{font-weight:400;color:var(--muted)}
+.dot{width:20px;height:20px;border-radius:50%;border:3px solid #333;background:#fff;transition:background .15s,box-shadow .15s;--lc:#3DBB4E}
+.dot.on{background:var(--lc);box-shadow:0 0 12px var(--lc)}
+.dot.c{border-radius:4px;--lc:#FFC94D}.dot.m{--lc:#2E8B3E}
+.foot{color:var(--muted);font-size:.88rem;margin-top:12px}
+.pin{display:inline-block;background:#FFF3C4;border:2px solid #F2B400;border-radius:6px;padding:0 6px;font-weight:700;color:#1a1a1a}
+/* esquema */
+
+.w{stroke-width:.075;stroke-linecap:round}.wf{stroke:#D0191C;opacity:.4}.wn{stroke:#1F5FBF}
+.wf.live{opacity:1;stroke:#E00000;stroke-width:.11}
+.flow{fill:none;stroke:#FFE28A;stroke-width:.13;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.02 .7;opacity:0;pointer-events:none}
+.flow.on{opacity:1;animation:run .9s linear infinite}
+@keyframes run{to{stroke-dashoffset:-.72}}
+.ct .act{display:none}.ct.on .act{display:inline}.ct.on .rest{display:none}
+.coil.on rect:first-of-type{fill:#FFE9A8}
+.glow{opacity:0;transition:opacity .15s}.glow.on{opacity:.85}
+.rotor{opacity:0}.mot.run .rotor{opacity:1;animation:spin 1s linear infinite}.mot.run.rev .rotor{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.hit{cursor:pointer}.hit:focus{outline:none}
+.hb{fill:transparent;stroke:transparent;stroke-width:2;stroke-dasharray:4 4}
+.hit:hover .hb,.hit:focus-visible .hb{stroke:#F2B400}
+.hit.latched .hb{fill:#FFF3C4;fill-opacity:.4;stroke:#F2B400;stroke-dasharray:none;stroke-width:3}
+@media (prefers-reduced-motion: reduce){.flow.on{animation:none;stroke-dasharray:none;opacity:.5}.mot.run .rotor{animation:none}}
+/* barra superior */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;padding:4px 0 10px;border-bottom:1px solid var(--line)}
+.tb-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.tbback{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700}
+.crumbs{min-width:0;flex:1;overflow:hidden;white-space:nowrap;font-size:.92rem;color:var(--muted)}
+.crumbs a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)}
+.crumbs .sep{margin:0 6px;opacity:.7}.crumbs b{color:var(--ink)}
+.themebtn{flex:none;width:42px;height:36px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:1.1rem;cursor:pointer;padding:0}
+/* índice */
+.sec{font-size:1.15rem;color:var(--ink);margin:22px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.card2{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.card2:hover{border-color:#2E7D32}
+.card2 .num{flex:none;background:#1F4E79;color:#fff;font-weight:700;border-radius:8px;padding:8px 10px;min-width:52px;text-align:center}
+.card2 h2{color:var(--ink);font-size:1.05rem;margin:0 0 2px}.card2 p{margin:0;color:var(--muted);font-size:.9rem}
+.ru{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:6px 0}
+.ru .rn{font-weight:700;white-space:nowrap}.ru .rn small{font-weight:400;color:var(--muted)}
+.ru input{width:100%;accent-color:#1F4E79}.ru b{min-width:3.2em;text-align:right}
+
+.card.ojo{grid-column:1/-1;border:2px solid #E0A100;background:#FFF6D6}
+.card.ojo h2{color:#9A6B00}
+[data-theme="dark"] .card.ojo{background:#3A3115;border-color:#C99A1E}
+[data-theme="dark"] .card.ojo h2{color:#F2C94C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card.ojo{background:#3A3115;border-color:#C99A1E}:root:not([data-theme="light"]) .card.ojo h2{color:#F2C94C}}
+/* --- tira de la práctica y botón «Siguiente» (como las de los Temas 5 y 6) --- */
+.t6nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px}
+.t6nav a{text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:10px;font-weight:700;background:var(--btn,transparent);min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 12px}
+.t6nav a:hover{border-color:#1F4E79}
+.t6nav .where{flex:1;text-align:center;font-weight:700;color:var(--muted);font-size:.95rem}
+.t6nav .steps{flex-basis:100%;display:flex;gap:6px}
+.t6nav .steps a{flex:1;min-width:0;padding:0 2px;font-size:.95rem}
+.t6nav .steps a.cur{background:#1F4E79;border-color:#1F4E79;color:#fff}
+.t6nav a.off{visibility:hidden}
+.t6nav .steps a.seen::after{content:"✓";margin-left:3px;font-size:.78em;color:var(--ok,#3E9B48)}
+.t6nav .steps a.cur.seen::after{color:#fff}
+@media (max-width:460px){.t6nav .steps{gap:4px}.t6nav .steps a{font-size:.85rem;padding:0 1px}.t6nav .steps a.seen{position:relative}.t6nav .steps a.seen::after{position:absolute;top:1px;right:2px;margin:0;font-size:.62em}}
+.nextbig{display:flex;align-items:center;justify-content:center;margin:18px 0 0;padding:16px;border-radius:12px;background:#1F4E79;color:#fff;font-weight:700;font-size:1.1rem;text-decoration:none;text-align:center}
+.nextbig:hover{background:#163a5c}
+.tbback,.themebtn{height:44px}.themebtn{width:44px}
+
+.dash{stroke:#111;stroke-width:.06;stroke-dasharray:.18 .13}
+.coil.on .cb{fill:#FFE9A8}
+.pil .halo{opacity:0;transition:opacity .15s}.pil.on .halo{opacity:.45}
+.cdt{font-weight:700;fill:#9a6a00}
+.hb{fill:transparent;stroke:transparent;stroke-width:.06;stroke-dasharray:.12 .12;cursor:pointer}
+.hb:hover,.hb:focus-visible{stroke:#F2B400}
+.hb.latched{fill:#FFF3C4;fill-opacity:.45;stroke:#F2B400;stroke-dasharray:none;stroke-width:.08}
+.hb.pressed{fill:#FFF3C4;fill-opacity:.3}
+.sheet{padding:6px}
+.sheet svg{max-height:78vh}
+button.b-push.latched{outline:3px solid #F2B400;outline-offset:2px}
+.reset{width:100%;margin-top:8px}
+
+@media (max-width:620px){.sheet svg{width:820px;max-width:none;max-height:none}}
+
+/* máquinas de arriba */
+.mach{margin:0 0 14px}
+.mqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+@media (max-width:620px){.mqs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mq .mt,.mq .ms{font-size:12px}}
+.mq{border:1px solid var(--line);border-radius:10px;padding:6px 6px 8px;text-align:center}
+.mq svg{display:block;width:100%;max-width:150px;height:auto;margin:0 auto}
+.mq .mt{font-size:14px;margin-top:2px}
+.mq .ms{font-size:13px;color:var(--muted);min-height:1.3em}
+.mq.on .ms,.mq.cw .ms,.mq.ccw .ms{color:var(--ok);font-weight:700}
+.mq.kt.done .ms{color:#B7791F}
+
+.mbody{fill:#C9D2DB;stroke:#4a5560;stroke-width:1.5}.mbase{fill:#7d8893}.mshaft{fill:#9aa4ae;stroke:#4a5560}
+.fins line{stroke:#9aa4ae;stroke-width:2}
+.mdisk{fill:#eef1f4;stroke:#4a5560;stroke-width:1.5}
+.rot line{stroke:#4a5560;stroke-width:3;stroke-linecap:round}.rot circle:last-child{fill:#4a5560}
+.rot{transform-box:fill-box;transform-origin:center}
+.motor.cw .rot{animation:giro 1s linear infinite}.motor.ccw .rot{animation:giro 1s linear infinite reverse}
+@keyframes giro{to{transform:rotate(360deg)}}
+.arr{fill:none;stroke:#2E8B3E;stroke-width:4;opacity:0;stroke-linecap:round}.ahd{fill:#2E8B3E}
+.motor.cw .arrcw,.motor.ccw .arrccw{opacity:1}
+.motor.cw .mdisk,.motor.ccw .mdisk{fill:#FFF2B0}
+.kbody{fill:#E4E8EC;stroke:#4a5560;stroke-width:1.5}
+.kcont circle{fill:#fff;stroke:#4a5560;stroke-width:1.5}
+.kwin{fill:#fff;stroke:#7d8893}
+.karm rect{fill:#9aa4ae;stroke:#4a5560}.karm line{stroke:#4a5560;stroke-width:2}
+.karm{transition:transform .15s}
+.mq.on .karm{transform:translateY(7px)}
+.kcoil{fill:#B87333;stroke:#4a5560;opacity:.55}
+.mq.on .kcoil{opacity:1;fill:#E8913A;filter:drop-shadow(0 0 4px #FFD54A)}
+.mq.on .kcont circle{fill:#FFE28A}
+.rbg{fill:#fff;stroke:#cfd6de;stroke-width:4}
+.rfg{fill:none;stroke:#F2B400;stroke-width:4;opacity:0}.mq.kt.on .rfg{opacity:1}
+.mq.kt.done .rfg{stroke:var(--ok)}
+@media (prefers-reduced-motion: reduce){.motor.cw .rot,.motor.ccw .rot{animation:none}.karm{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header class="topbar"><div class="tb-left"><a class="tbback" href="index.html#practicas" title="Volver al índice (tecla Esc)">← Volver al índice</a><nav class="crumbs" aria-label="Dónde estás"><span class="in"><a href="index.html">Automatismos</a><span class="sep">›</span><a href="index.html#practicas">Práctica 6</a><span class="sep">›</span><b>P6.2 Prensa con pulsación larga</b></span></nav></div><button id="themeBtn" class="themebtn" type="button" aria-label="Cambiar modo claro u oscuro">🌙</button></header>
+  <nav class="t6nav" aria-label="Soluciones de la Práctica 6"><a class="arr" href="p6_1_cinta_reversible.html" aria-label="Anterior: P6.1 Cinta reversible que se para sola">‹ P6.1</a><span class="where">Práctica 6 · 2 de 4</span><a class="arr" href="p6_3_bombas_por_turnos.html" aria-label="Siguiente: P6.3 Dos bombas por turnos">P6.3 ›</a><div class="steps"><a href="p6_1_cinta_reversible.html" title="Cinta reversible que se para sola">P6.1</a><a href="p6_2_prensa_pulsacion_larga.html" class="cur" aria-current="page" title="Prensa con pulsación larga">P6.2</a><a href="p6_3_bombas_por_turnos.html" title="Dos bombas por turnos">P6.3</a><a href="p6_4_semaforo_obras.html" title="Semáforo de obras">P6.4</a></div></nav>
+  <h1>P6.2 Prensa con pulsación larga</h1>
+  <p class="sub">Hay que mantener pulsado -S2 durante 3 s para que arranque la prensa (-KM1); si se suelta antes, no pasa nada. -S1 y el térmico la paran. En la animación, los tiempos se regulan con las ruletas, de 1 a 5 s.</p>
+  <div class="card mach"><h2>Así están las máquinas</h2><div class="mqs"><div class="mq motor" id="mqM1" data-cw="KM1" data-ccw=""><svg viewBox="0 0 120 90" aria-hidden="true"><rect class="mbase" x="20" y="74" width="80" height="8" rx="2"/><rect class="mbody" x="22" y="18" width="62" height="56" rx="8"/><g class="fins"><line x1="32" y1="22" x2="32" y2="70"/><line x1="42" y1="22" x2="42" y2="70"/><line x1="52" y1="22" x2="52" y2="70"/><line x1="62" y1="22" x2="62" y2="70"/><line x1="72" y1="22" x2="72" y2="70"/></g><rect class="mshaft" x="84" y="42" width="14" height="8" rx="2"/><g class="rot"><circle class="mdisk" cx="53" cy="46" r="17"/><line x1="53" y1="31" x2="53" y2="61"/><line x1="38" y1="46" x2="68" y2="46"/><circle cx="53" cy="46" r="3"/></g><defs><marker id="ahM1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahd"/></marker></defs><path class="arr arrcw" d="M 31 33 A 25 25 0 0 1 75 33" marker-end="url(#ahM1)"/><path class="arr arrccw" d="M 75 33 A 25 25 0 0 0 31 33" marker-end="url(#ahM1)"/></svg><div class="mt"><b>-M1</b> prensa</div><div class="ms" id="msM1">Parado</div></div><div class="mq km" id="mqKM1" data-dev="KM1"><svg viewBox="0 0 120 90" aria-hidden="true"><rect class="kbody" x="30" y="8" width="60" height="76" rx="6"/><g class="kcont"><circle cx="44" cy="16" r="3"/><circle cx="44" cy="76" r="3"/><circle cx="60" cy="16" r="3"/><circle cx="60" cy="76" r="3"/><circle cx="76" cy="16" r="3"/><circle cx="76" cy="76" r="3"/></g><rect class="kwin" x="38" y="28" width="44" height="34" rx="3"/><g class="karm"><rect x="41" y="32" width="38" height="9" rx="2"/><line x1="60" y1="41" x2="60" y2="50"/></g><rect class="kcoil" x="46" y="50" width="28" height="10" rx="2"/></svg><div class="mt"><b>-KM1</b> prensa</div><div class="ms" id="msKM1">En reposo</div></div><div class="mq km kt" id="mqKT1" data-dev="KT1"><svg viewBox="0 0 120 90" aria-hidden="true"><rect class="kbody" x="30" y="8" width="60" height="76" rx="6"/><g class="kcont"><circle cx="44" cy="16" r="3"/><circle cx="44" cy="76" r="3"/><circle cx="60" cy="16" r="3"/><circle cx="60" cy="76" r="3"/><circle cx="76" cy="16" r="3"/><circle cx="76" cy="76" r="3"/></g><rect class="kwin" x="38" y="28" width="44" height="34" rx="3"/><g class="karm"><rect x="41" y="32" width="38" height="9" rx="2"/><line x1="60" y1="41" x2="60" y2="50"/></g><rect class="kcoil" x="46" y="50" width="28" height="10" rx="2"/><g class="ring"><circle class="rbg" cx="100" cy="20" r="13"/><circle class="rfg" id="rgKT1" cx="100" cy="20" r="13" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 100 20)"/></g></svg><div class="mt"><b>-KT1</b> pulsación</div><div class="ms" id="msKT1">En reposo</div></div></div></div>
+  <div class="grid">
+    <div class="sheets"><div class="sheet md"><svg viewBox="-3.4 -1 22.4 15.9" xmlns="http://www.w3.org/2000/svg" font-family="Atkinson Hyperlegible,Verdana,sans-serif" fill="#111">
+<rect x="-3.4" y="-1" width="22.4" height="15.9" fill="#fff"/>
+<line id="w0" class="w wf" x1="0" y1="-0.25" x2="0" y2="0.9"/>
+<line id="w1" class="w wf" x1="0" y1="3.7" x2="0" y2="4.2"/>
+<line id="w2" class="w wf" x1="0" y1="4.2" x2="12.8" y2="4.2"/>
+<line id="w3" class="w wf" x1="12.8" y1="4.2" x2="15.6" y2="4.2"/>
+<line id="w4" class="w wf" x1="15.6" y1="4.2" x2="18.2" y2="4.2"/>
+<line id="w5" class="w wf" x1="0" y1="4.2" x2="0" y2="4.6"/>
+<line id="w6" class="w wf" x1="0" y1="5.8" x2="0" y2="6.2"/>
+<line id="w7" class="w wf" x1="0" y1="6.2" x2="0" y2="6.8"/>
+<line id="w8" class="w wf" x1="0" y1="6.2" x2="10" y2="6.2"/>
+<line id="w9" class="w wf" x1="0" y1="8" x2="0" y2="8.6"/>
+<line id="w10" class="w wf" x1="0" y1="8.6" x2="0" y2="9.2"/>
+<line id="w11" class="w wf" x1="0" y1="8.6" x2="4.4" y2="8.6"/>
+<line id="w12" class="w wf" x1="4.4" y1="8.6" x2="7" y2="8.6"/>
+<line id="w13" class="w wf" x1="0" y1="10.4" x2="0" y2="13.12"/>
+<line id="w14" class="w wf" x1="4.4" y1="8.6" x2="4.4" y2="9.2"/>
+<line id="w15" class="w wf" x1="7" y1="8.6" x2="7" y2="9.2"/>
+<line id="w16" class="w wf" x1="7" y1="10.4" x2="7" y2="11"/>
+<line id="w17" class="w wf" x1="4.4" y1="11" x2="7" y2="11"/>
+<line id="w18" class="w wf" x1="4.4" y1="10.4" x2="4.4" y2="11"/>
+<line id="w19" class="w wf" x1="4.4" y1="11" x2="4.4" y2="13.12"/>
+<line id="w20" class="w wf" x1="10" y1="6.2" x2="10" y2="6.8"/>
+<line id="w21" class="w wf" x1="10" y1="8" x2="10" y2="9.2"/>
+<line id="w22" class="w wf" x1="10" y1="10.4" x2="10" y2="13.04"/>
+<line id="w23" class="w wf" x1="12.8" y1="4.2" x2="12.8" y2="4.6"/>
+<line id="w24" class="w wf" x1="12.8" y1="5.8" x2="12.8" y2="6.8"/>
+<line id="w25" class="w wf" x1="12.8" y1="8" x2="12.8" y2="13.04"/>
+<line id="w26" class="w wf" x1="15.6" y1="4.2" x2="15.6" y2="4.6"/>
+<line id="w27" class="w wf" x1="15.6" y1="5.8" x2="15.6" y2="13.04"/>
+<line id="w28" class="w wf" x1="18.2" y1="4.2" x2="18.2" y2="4.6"/>
+<line id="w29" class="w wf" x1="18.2" y1="5.8" x2="18.2" y2="13.04"/>
+<line id="w30" class="w wn" x1="0" y1="13.68" x2="0" y2="14.4"/>
+<line id="w31" class="w wn" x1="4.4" y1="13.68" x2="4.4" y2="14.4"/>
+<line id="w32" class="w wn" x1="10" y1="13.76" x2="10" y2="14.4"/>
+<line id="w33" class="w wn" x1="12.8" y1="13.76" x2="12.8" y2="14.4"/>
+<line id="w34" class="w wn" x1="15.6" y1="13.76" x2="15.6" y2="14.4"/>
+<line id="w35" class="w wn" x1="18.2" y1="13.76" x2="18.2" y2="14.4"/>
+<line id="w36" class="w wn" x1="-1.9" y1="14.4" x2="0" y2="14.4"/>
+<line id="w37" class="w wn" x1="0" y1="14.4" x2="4.4" y2="14.4"/>
+<line id="w38" class="w wn" x1="4.4" y1="14.4" x2="10" y2="14.4"/>
+<line id="w39" class="w wn" x1="10" y1="14.4" x2="12.8" y2="14.4"/>
+<line id="w40" class="w wn" x1="12.8" y1="14.4" x2="15.6" y2="14.4"/>
+<line id="w41" class="w wn" x1="15.6" y1="14.4" x2="18.2" y2="14.4"/>
+<text x="0" y="-0.55" font-size="0.46" text-anchor="middle" dominant-baseline="central" font-weight="700">L</text>
+<text x="0.13" y="0.25" font-size="0.36" text-anchor="start" dominant-baseline="central">1</text>
+<polyline points="0,2 -0.55,0.9" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="-0.7,0.75 -0.4,1.05" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="-0.7,1.05 -0.4,0.75" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="-1.45" y1="1.45" x2="-0.28" y2="1.45" class="dash"/>
+<text x="-1.6" y="1.45" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-Q2</text>
+<polyline points="0,2 0,2.25" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-0.23" y="2.25" width="0.46" height="0.6" fill="none" stroke="#111111" stroke-width="0.075"/>
+<polyline points="-0.06,2.25 -0.06,2.42 0.1,2.42 0.1,2.68 -0.06,2.68 -0.06,2.85" fill="none" stroke="#111111" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="0,2.85 0,3" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-0.23" y="3" width="0.46" height="0.55" fill="none" stroke="#111111" stroke-width="0.075"/>
+<text x="0" y="3.275" font-size="0.3" font-weight="700" text-anchor="middle" dominant-baseline="central">I&gt;</text>
+<polyline points="0,3.55 0,3.7" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="0.13" y="3.95" font-size="0.36" text-anchor="start" dominant-baseline="central">2</text>
+<circle cx="0" cy="4.2" r="0.13" fill="#111111"/>
+<circle cx="12.8" cy="4.2" r="0.13" fill="#111111"/>
+<circle cx="15.6" cy="4.2" r="0.13" fill="#111111"/>
+<g id="c2" class="ct"><g class="rest"><polyline points="0,4.6 0.6,4.6" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,5.8 0.6,4.6" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g><g class="act"><polyline points="0,4.6 0.6,4.6" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,5.8 0.95,4.9" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<rect x="-1.55" y="4.95" width="0.32" height="0.5" fill="none" stroke="#111111" stroke-width="0.075"/><polyline points="-1.45,4.95 -1.45,5.1 -1.33,5.1 -1.33,5.3 -1.45,5.3 -1.45,5.45" fill="none" stroke="#111111" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/><line x1="-1.23" y1="5.2" x2="0.3" y2="5.2" class="dash"/><text x="-1.77" y="5.2" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-F1</text><text x="0.13" y="4.4" font-size="0.36" text-anchor="start" dominant-baseline="central">95</text><text x="0.13" y="6" font-size="0.36" text-anchor="start" dominant-baseline="central">96</text>
+<circle cx="0" cy="6.2" r="0.13" fill="#111111"/>
+<g id="c3" class="ct"><g class="rest"><polyline points="0,6.8 0.6,6.8" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,8 0.6,6.8" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g><g class="act"><polyline points="0,6.8 0.6,6.8" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,8 0.95,7.1" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<polyline points="-1.55,7.15 -1.55,7.65" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="-1.55,7.4 -1.33,7.4" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><line x1="-1.33" y1="7.4" x2="0.3" y2="7.4" class="dash"/><text x="-1.77" y="7.4" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-S1</text><text x="0.13" y="6.6" font-size="0.36" text-anchor="start" dominant-baseline="central">1</text><text x="0.13" y="8.2" font-size="0.36" text-anchor="start" dominant-baseline="central">2</text>
+<circle cx="0" cy="8.6" r="0.13" fill="#111111"/>
+<circle cx="4.4" cy="8.6" r="0.13" fill="#111111"/>
+<g id="c4" class="ct"><g class="rest"><polyline points="0,10.4 -0.6,9.22" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g><g class="act"><polyline points="0,10.4 0,9.2" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<polyline points="-1.55,9.55 -1.55,10.05" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="-1.55,9.8 -1.33,9.8" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><line x1="-1.33" y1="9.8" x2="-0.3" y2="9.8" class="dash"/><text x="-1.77" y="9.8" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-S2</text><text x="0.13" y="9" font-size="0.36" text-anchor="start" dominant-baseline="central">3</text><text x="0.13" y="10.6" font-size="0.36" text-anchor="start" dominant-baseline="central">4</text>
+<g id="k5" class="coil"><rect class="cb" x="-0.65" y="13.12" width="1.3" height="0.56" fill="#fff" stroke="#111111" stroke-width="0.075"/><rect x="-1.07" y="13.12" width="0.42" height="0.56" fill="#fff" stroke="#111111" stroke-width="0.075"/><polyline points="-1.07,13.12 -0.65,13.68" fill="none" stroke="#111111" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/><polyline points="-1.07,13.68 -0.65,13.12" fill="none" stroke="#111111" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/><text id="k5t" class="cdt" x="0" y="13.4" font-size="0.42" text-anchor="middle" dominant-baseline="central"></text><text x="0.13" y="12.92" font-size="0.36" text-anchor="start" dominant-baseline="central">A1</text><text x="0.13" y="13.88" font-size="0.36" text-anchor="start" dominant-baseline="central">A2</text><text x="-1.22" y="13.4" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-KT1</text></g>
+<g id="c6" class="ct"><g class="rest"><polyline points="4.4,10.4 3.8,9.22" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g><g class="act"><polyline points="4.4,10.4 4.4,9.2" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<path d="M3.15 9.52 A0.18 0.3 0 0 0 3.15 10.08" fill="none" stroke="#111111" stroke-width="0.075"/><polyline points="2.91,9.8 4.1,9.8" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><text x="2.45" y="9.8" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-KT1</text><text x="4.53" y="9" font-size="0.36" text-anchor="start" dominant-baseline="central">67</text><text x="4.53" y="10.6" font-size="0.36" text-anchor="start" dominant-baseline="central">68</text>
+<g id="c7" class="ct"><g class="rest"><polyline points="7,10.4 6.4,9.22" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g><g class="act"><polyline points="7,10.4 7,9.2" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<text x="6.28" y="9.8" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-KM1</text><text x="7.13" y="9" font-size="0.36" text-anchor="start" dominant-baseline="central">13</text><text x="7.13" y="10.6" font-size="0.36" text-anchor="start" dominant-baseline="central">14</text>
+<circle cx="4.4" cy="11" r="0.13" fill="#111111"/>
+<g id="k8" class="coil"><rect class="cb" x="3.75" y="13.12" width="1.3" height="0.56" fill="#fff" stroke="#111111" stroke-width="0.075"/><text x="4.53" y="12.92" font-size="0.36" text-anchor="start" dominant-baseline="central">A1</text><text x="4.53" y="13.88" font-size="0.36" text-anchor="start" dominant-baseline="central">A2</text><text x="3.6" y="13.4" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-KM1</text></g>
+<g id="c9" class="ct"><g class="rest"><polyline points="10,6.8 10.6,6.8" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="10,8 10.6,6.8" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g><g class="act"><polyline points="10,6.8 10.6,6.8" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="10,8 10.95,7.1" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<text x="9.75" y="7.4" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-KM1</text><text x="10.13" y="6.6" font-size="0.36" text-anchor="start" dominant-baseline="central">71</text><text x="10.13" y="8.2" font-size="0.36" text-anchor="start" dominant-baseline="central">72</text>
+<g id="c10" class="ct"><g class="rest"><polyline points="10,9.2 10.6,9.2" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="10,10.4 10.6,9.2" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g><g class="act"><polyline points="10,9.2 10.6,9.2" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="10,10.4 10.95,9.5" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<polyline points="9,9.55 9,10.05" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="9,9.8 9.22,9.8" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><line x1="9.22" y1="9.8" x2="10.3" y2="9.8" class="dash"/><text x="8.78" y="9.8" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-S2</text><text x="10.13" y="9" font-size="0.36" text-anchor="start" dominant-baseline="central">1</text><text x="10.13" y="10.6" font-size="0.36" text-anchor="start" dominant-baseline="central">2</text>
+<g id="h11" class="pil"><circle class="halo" cx="10" cy="13.4" r="0.75" fill="#FFD54A"/><circle class="bulb" cx="10" cy="13.4" r="0.36" fill="#ffffff" stroke="#111111" stroke-width="0.075" data-c="#FFF2B0"/><polyline points="9.745,13.145 10.255,13.655" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="9.745,13.655 10.255,13.145" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><text x="10.13" y="12.84" font-size="0.36" text-anchor="start" dominant-baseline="central">X1</text><text x="10.13" y="13.96" font-size="0.36" text-anchor="start" dominant-baseline="central">X2</text><text x="9.49" y="13.4" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-H4</text></g>
+<g id="c12" class="ct"><g class="rest"><polyline points="12.8,5.8 12.2,4.62" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g><g class="act"><polyline points="12.8,5.8 12.8,4.6" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<text x="12.08" y="5.2" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-KT1</text><text x="12.93" y="4.4" font-size="0.36" text-anchor="start" dominant-baseline="central">13</text><text x="12.93" y="6" font-size="0.36" text-anchor="start" dominant-baseline="central">14</text>
+<g id="c13" class="ct"><g class="rest"><polyline points="12.8,6.8 13.4,6.8" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="12.8,8 13.4,6.8" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g><g class="act"><polyline points="12.8,6.8 13.4,6.8" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="12.8,8 13.75,7.1" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<text x="12.55" y="7.4" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-KM1</text><text x="12.93" y="6.6" font-size="0.36" text-anchor="start" dominant-baseline="central">61</text><text x="12.93" y="8.2" font-size="0.36" text-anchor="start" dominant-baseline="central">62</text>
+<g id="h14" class="pil"><circle class="halo" cx="12.8" cy="13.4" r="0.75" fill="#F7D94C"/><circle class="bulb" cx="12.8" cy="13.4" r="0.36" fill="#ffffff" stroke="#111111" stroke-width="0.075" data-c="#F7D94C"/><polyline points="12.545,13.145 13.055,13.655" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="12.545,13.655 13.055,13.145" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><text x="12.93" y="12.84" font-size="0.36" text-anchor="start" dominant-baseline="central">X1</text><text x="12.93" y="13.96" font-size="0.36" text-anchor="start" dominant-baseline="central">X2</text><text x="12.29" y="13.4" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-H1</text></g>
+<g id="c15" class="ct"><g class="rest"><polyline points="15.6,5.8 15,4.62" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g><g class="act"><polyline points="15.6,5.8 15.6,4.6" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<text x="14.88" y="5.2" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-KM1</text><text x="15.73" y="4.4" font-size="0.36" text-anchor="start" dominant-baseline="central">53</text><text x="15.73" y="6" font-size="0.36" text-anchor="start" dominant-baseline="central">54</text>
+<g id="h16" class="pil"><circle class="halo" cx="15.6" cy="13.4" r="0.75" fill="#8FD694"/><circle class="bulb" cx="15.6" cy="13.4" r="0.36" fill="#ffffff" stroke="#111111" stroke-width="0.075" data-c="#8FD694"/><polyline points="15.345,13.145 15.855,13.655" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="15.345,13.655 15.855,13.145" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><text x="15.73" y="12.84" font-size="0.36" text-anchor="start" dominant-baseline="central">X1</text><text x="15.73" y="13.96" font-size="0.36" text-anchor="start" dominant-baseline="central">X2</text><text x="15.09" y="13.4" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-H2</text></g>
+<g id="c17" class="ct"><g class="rest"><polyline points="18.2,5.8 17.6,4.62" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g><g class="act"><polyline points="18.2,5.8 18.2,4.6" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<rect x="17.1" y="4.95" width="0.32" height="0.5" fill="none" stroke="#111111" stroke-width="0.075"/><polyline points="17.2,4.95 17.2,5.1 17.32,5.1 17.32,5.3 17.2,5.3 17.2,5.45" fill="none" stroke="#111111" stroke-width="0.06" stroke-linecap="round" stroke-linejoin="round"/><line x1="17.42" y1="5.2" x2="17.9" y2="5.2" class="dash"/><text x="16.88" y="5.2" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-F1</text><text x="18.33" y="4.4" font-size="0.36" text-anchor="start" dominant-baseline="central">97</text><text x="18.33" y="6" font-size="0.36" text-anchor="start" dominant-baseline="central">98</text>
+<g id="h18" class="pil"><circle class="halo" cx="18.2" cy="13.4" r="0.75" fill="#F4A259"/><circle class="bulb" cx="18.2" cy="13.4" r="0.36" fill="#ffffff" stroke="#111111" stroke-width="0.075" data-c="#F4A259"/><polyline points="17.945,13.145 18.455,13.655" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><polyline points="17.945,13.655 18.455,13.145" fill="none" stroke="#111111" stroke-width="0.075" stroke-linecap="round" stroke-linejoin="round"/><text x="18.33" y="12.84" font-size="0.36" text-anchor="start" dominant-baseline="central">X1</text><text x="18.33" y="13.96" font-size="0.36" text-anchor="start" dominant-baseline="central">X2</text><text x="17.69" y="13.4" font-size="0.46" text-anchor="end" dominant-baseline="central" font-weight="700">-H3</text></g>
+<text x="-2.3" y="14.4" font-size="0.46" text-anchor="middle" dominant-baseline="central" font-weight="700">N</text>
+<circle cx="0" cy="14.4" r="0.13" fill="#1F5FBF"/>
+<circle cx="4.4" cy="14.4" r="0.13" fill="#1F5FBF"/>
+<circle cx="10" cy="14.4" r="0.13" fill="#1F5FBF"/>
+<circle cx="12.8" cy="14.4" r="0.13" fill="#1F5FBF"/>
+<circle cx="15.6" cy="14.4" r="0.13" fill="#1F5FBF"/>
+<polyline id="fw0" class="flow" points=""/>
+<polyline id="fw1" class="flow" points=""/>
+<polyline id="fw2" class="flow" points=""/>
+<polyline id="fw3" class="flow" points=""/>
+<polyline id="fw4" class="flow" points=""/>
+<polyline id="fw5" class="flow" points=""/>
+<polyline id="fw6" class="flow" points=""/>
+<polyline id="fw7" class="flow" points=""/>
+<polyline id="fw8" class="flow" points=""/>
+<polyline id="fw9" class="flow" points=""/>
+<polyline id="fw10" class="flow" points=""/>
+<polyline id="fw11" class="flow" points=""/>
+<polyline id="fw12" class="flow" points=""/>
+<polyline id="fw13" class="flow" points=""/>
+<polyline id="fw14" class="flow" points=""/>
+<polyline id="fw15" class="flow" points=""/>
+<polyline id="fw16" class="flow" points=""/>
+<polyline id="fw17" class="flow" points=""/>
+<polyline id="fw18" class="flow" points=""/>
+<polyline id="fw19" class="flow" points=""/>
+<polyline id="fw20" class="flow" points=""/>
+<polyline id="fw21" class="flow" points=""/>
+<polyline id="fw22" class="flow" points=""/>
+<polyline id="fw23" class="flow" points=""/>
+<polyline id="fw24" class="flow" points=""/>
+<polyline id="fw25" class="flow" points=""/>
+<polyline id="fw26" class="flow" points=""/>
+<polyline id="fw27" class="flow" points=""/>
+<polyline id="fw28" class="flow" points=""/>
+<polyline id="fw29" class="flow" points=""/>
+<polyline id="fw30" class="flow" points=""/>
+<polyline id="fw31" class="flow" points=""/>
+<polyline id="fw32" class="flow" points=""/>
+<polyline id="fw33" class="flow" points=""/>
+<polyline id="fw34" class="flow" points=""/>
+<polyline id="fw35" class="flow" points=""/>
+<polyline id="fw36" class="flow" points=""/>
+<polyline id="fw37" class="flow" points=""/>
+<polyline id="fw38" class="flow" points=""/>
+<polyline id="fw39" class="flow" points=""/>
+<polyline id="fw40" class="flow" points=""/>
+<polyline id="fw41" class="flow" points=""/>
+<polyline id="fq1" class="flow" points=""/>
+<polyline id="fc2" class="flow" points=""/>
+<polyline id="fc3" class="flow" points=""/>
+<polyline id="fc4" class="flow" points=""/>
+<polyline id="fc6" class="flow" points=""/>
+<polyline id="fc7" class="flow" points=""/>
+<polyline id="fc9" class="flow" points=""/>
+<polyline id="fc10" class="flow" points=""/>
+<polyline id="fc12" class="flow" points=""/>
+<polyline id="fc13" class="flow" points=""/>
+<polyline id="fc15" class="flow" points=""/>
+<polyline id="fc17" class="flow" points=""/>
+<rect class="hit hb" data-dev="F1" data-k="term" x="-3.07" y="4.5" width="3.82" height="1.4" rx="0.15" tabindex="-1"/>
+<rect class="hit hb" data-dev="S1" data-k="push" x="-3.07" y="6.7" width="3.82" height="1.4" rx="0.15" tabindex="-1"/>
+<rect class="hit hb" data-dev="S2" data-k="push" x="-3.07" y="9.1" width="3.32" height="1.4" rx="0.15" tabindex="-1"/>
+<rect class="hit hb" data-dev="S2" data-k="push" x="7.48" y="9.1" width="3.27" height="1.4" rx="0.15" tabindex="-1"/>
+<rect class="hit hb" data-dev="F1" data-k="term" x="15.58" y="4.5" width="2.87" height="1.4" rx="0.15" tabindex="-1"/>
+</svg></div></div>
+    <div class="side">
+      <div class="card"><h2>Pilotos y contactores</h2><div class="leds"><span class="led"><span class="dot" id="ledH4" style="--lc:#FFF2B0"></span>-H4 <small>lista</small></span><span class="led"><span class="dot" id="ledH1" style="--lc:#F2C200"></span>-H1 <small>pulsando</small></span><span class="led"><span class="dot" id="ledH2" style="--lc:#3DBB4E"></span>-H2 <small>en marcha</small></span><span class="led"><span class="dot" id="ledH3" style="--lc:#F08A24"></span>-H3 <small>térmico</small></span><span class="led"><span class="dot" id="ledKM1" style="--lc:#FFC94D"></span>-KM1 <small>contactor</small></span></div></div>
+      <div class="card"><h2>Mando</h2><div class="controls"><button type="button" class="b-push" data-dev="S1">-S1<span class="small">Paro</span></button><button type="button" class="b-push" data-dev="S2">-S2<span class="small">Marcha (mantener)</span></button><button type="button" class="b-trip" data-trip="F1">Disparar -F1<span class="small">térmico</span></button></div><button type="button" class="reset" id="bReset">Empezar de nuevo</button></div>
+      <div class="card"><h2>Ruletas de los temporizadores</h2><div class="ru"><span class="rn">-KT1 <small>(en el ejercicio, 3 s)</small></span><input type="range" min="1" max="5" step="1" value="3" data-kt="KT1" aria-label="Tiempo de -KT1"><b id="rvKT1">3 s</b></div></div>
+    </div>
+  </div>
+  <div class="below">
+    <div class="card explain"><h2>Qué está pasando</h2><div id="explain" aria-live="polite"></div></div>
+    <div class="card"><h2>Cómo funciona</h2><ul><li>-KT1 va justo detrás de -S2, sin realimentar: solo cuenta mientras mantienes pulsado.</li><li>Su 67-68, en paralelo con el 13-14 de -KM1, arranca la prensa.</li><li>-H1: el 13-14 de -KT1 y el 61-62 de -KM1 en serie.</li><li>-H4: después del 95-96, el 71-72 de -KM1 y el NC 1-2 de -S2 en serie.</li></ul></div>
+    <div class="card"><h2>Pruébalo</h2><ol><li>Da un toque corto a -S2: luce -H1 un momento y no arranca.</li><li>Mantén pulsado -S2 (o doble clic): a los 3 s arranca y -H1 se apaga.</li><li>Suelta -S2: la prensa sigue.</li><li>Pulsa -S1 y luego dispara -F1.</li></ol></div>
+  </div>
+  <p class="foot"><span class="pin">Doble clic</span> en un pulsador (en el esquema o en su botón) lo deja <b>fijado</b>; un clic más lo suelta. Toca los aparatos del esquema: pulsadores y térmico (para dispararlo y rearmarlo). Cables en rojo vivo: tienen tensión. Puntos amarillos: corriente.</p>
+  <a class="nextbig" href="p6_3_bombas_por_turnos.html">Siguiente: P6.3 Dos bombas por turnos →</a>
+</main>
+<script>
+var D={"E":[{"id":"w0","t":"w","a":0,"b":1,"c":"f"},{"id":"w1","t":"w","a":2,"b":3,"c":"f"},{"id":"w2","t":"w","a":3,"b":4,"c":"f"},{"id":"w3","t":"w","a":4,"b":5,"c":"f"},{"id":"w4","t":"w","a":5,"b":6,"c":"f"},{"id":"w5","t":"w","a":3,"b":7,"c":"f"},{"id":"w6","t":"w","a":8,"b":9,"c":"f"},{"id":"w7","t":"w","a":9,"b":10,"c":"f"},{"id":"w8","t":"w","a":9,"b":11,"c":"f"},{"id":"w9","t":"w","a":12,"b":13,"c":"f"},{"id":"w10","t":"w","a":13,"b":14,"c":"f"},{"id":"w11","t":"w","a":13,"b":15,"c":"f"},{"id":"w12","t":"w","a":15,"b":16,"c":"f"},{"id":"w13","t":"w","a":17,"b":18,"c":"f"},{"id":"w14","t":"w","a":15,"b":19,"c":"f"},{"id":"w15","t":"w","a":16,"b":20,"c":"f"},{"id":"w16","t":"w","a":21,"b":22,"c":"f"},{"id":"w17","t":"w","a":23,"b":22,"c":"f"},{"id":"w18","t":"w","a":24,"b":23,"c":"f"},{"id":"w19","t":"w","a":23,"b":25,"c":"f"},{"id":"w20","t":"w","a":11,"b":26,"c":"f"},{"id":"w21","t":"w","a":27,"b":28,"c":"f"},{"id":"w22","t":"w","a":29,"b":30,"c":"f"},{"id":"w23","t":"w","a":4,"b":31,"c":"f"},{"id":"w24","t":"w","a":32,"b":33,"c":"f"},{"id":"w25","t":"w","a":34,"b":35,"c":"f"},{"id":"w26","t":"w","a":5,"b":36,"c":"f"},{"id":"w27","t":"w","a":37,"b":38,"c":"f"},{"id":"w28","t":"w","a":6,"b":39,"c":"f"},{"id":"w29","t":"w","a":40,"b":41,"c":"f"},{"id":"w30","t":"w","a":42,"b":43,"c":"n"},{"id":"w31","t":"w","a":44,"b":45,"c":"n"},{"id":"w32","t":"w","a":46,"b":47,"c":"n"},{"id":"w33","t":"w","a":48,"b":49,"c":"n"},{"id":"w34","t":"w","a":50,"b":51,"c":"n"},{"id":"w35","t":"w","a":52,"b":53,"c":"n"},{"id":"w36","t":"w","a":54,"b":43,"c":"n"},{"id":"w37","t":"w","a":43,"b":45,"c":"n"},{"id":"w38","t":"w","a":45,"b":47,"c":"n"},{"id":"w39","t":"w","a":47,"b":49,"c":"n"},{"id":"w40","t":"w","a":49,"b":51,"c":"n"},{"id":"w41","t":"w","a":51,"b":53,"c":"n"},{"id":"q1","t":"q","a":1,"b":2},{"id":"c2","t":"c","c":{"dev":"F1","k":"F","nc":true},"a":7,"b":8},{"id":"c3","t":"c","c":{"dev":"S1","k":"P","nc":true},"a":10,"b":12},{"id":"c4","t":"c","c":{"dev":"S2","k":"P","nc":false},"a":14,"b":17},{"id":"k5","t":"L","dev":"KT1","kind":"coil","timer":true,"a":18,"b":42},{"id":"c6","t":"c","c":{"dev":"KT1","k":"T","nc":false},"a":19,"b":24},{"id":"c7","t":"c","c":{"dev":"KM1","k":"C","nc":false},"a":20,"b":21},{"id":"k8","t":"L","dev":"KM1","kind":"coil","timer":false,"a":25,"b":44},{"id":"c9","t":"c","c":{"dev":"KM1","k":"C","nc":true},"a":26,"b":27},{"id":"c10","t":"c","c":{"dev":"S2","k":"P","nc":true},"a":28,"b":29},{"id":"h11","t":"L","dev":"H4","kind":"pilot","color":"#FFFFFF","a":30,"b":46},{"id":"c12","t":"c","c":{"dev":"KT1","k":"C","nc":false},"a":31,"b":32},{"id":"c13","t":"c","c":{"dev":"KM1","k":"C","nc":true},"a":33,"b":34},{"id":"h14","t":"L","dev":"H1","kind":"pilot","color":"#F7D94C","a":35,"b":48},{"id":"c15","t":"c","c":{"dev":"KM1","k":"C","nc":false},"a":36,"b":37},{"id":"h16","t":"L","dev":"H2","kind":"pilot","color":"#8FD694","a":38,"b":50},{"id":"c17","t":"c","c":{"dev":"F1","k":"F","nc":false},"a":39,"b":40},{"id":"h18","t":"L","dev":"H3","kind":"pilot","color":"#F4A259","a":41,"b":52}],"L":0,"N":54,"SET0":{"KT1":3},"mach":[["motor","M1","prensa","KM1",null],["km","KM1","prensa"],["kt","KT1","pulsación"]],"pts":{"0":[0,-0.25],"1":[0,0.9],"2":[0,3.7],"3":[0,4.2],"4":[12.8,4.2],"5":[15.6,4.2],"6":[18.2,4.2],"7":[0,4.6],"8":[0,5.8],"9":[0,6.2],"10":[0,6.8],"11":[10.0,6.2],"12":[0,8.0],"13":[0,8.6],"14":[0,9.2],"15":[4.4,8.6],"16":[7.0,8.6],"17":[0,10.4],"18":[0,13.12],"19":[4.4,9.2],"20":[7.0,9.2],"21":[7.0,10.4],"22":[7.0,11.0],"23":[4.4,11.0],"24":[4.4,10.4],"25":[4.4,13.12],"26":[10.0,6.8],"27":[10.0,8.0],"28":[10.0,9.2],"29":[10.0,10.4],"30":[10.0,13.04],"31":[12.8,4.6],"32":[12.8,5.8],"33":[12.8,6.8],"34":[12.8,8.0],"35":[12.8,13.04],"36":[15.6,4.6],"37":[15.6,5.8],"38":[15.6,13.04],"39":[18.2,4.6],"40":[18.2,5.8],"41":[18.2,13.04],"42":[0,13.68],"43":[0,14.4],"44":[4.4,13.68],"45":[4.4,14.4],"46":[10.0,13.76],"47":[10.0,14.4],"48":[12.8,13.76],"49":[12.8,14.4],"50":[15.6,13.76],"51":[15.6,14.4],"52":[18.2,13.76],"53":[18.2,14.4],"54":[-1.9,14.4]},"cg":{"q1":{"na":[[0,0.9],[0,3.7]],"isnc":false},"c2":{"nc":[[0,4.6],[0.6,4.6],[0,5.8]],"na":[[0,4.6],[0,5.8]],"isnc":true},"c3":{"nc":[[0,6.8],[0.6,6.8],[0,8.0]],"na":[[0,6.8],[0,8.0]],"isnc":true},"c4":{"nc":[[0,9.2],[0.6,9.2],[0,10.399999999999999]],"na":[[0,9.2],[0,10.399999999999999]],"isnc":false},"c6":{"nc":[[4.4,9.2],[5.0,9.2],[4.4,10.399999999999999]],"na":[[4.4,9.2],[4.4,10.399999999999999]],"isnc":false},"c7":{"nc":[[7.0,9.2],[7.6,9.2],[7.0,10.399999999999999]],"na":[[7.0,9.2],[7.0,10.399999999999999]],"isnc":false},"c9":{"nc":[[10.0,6.8],[10.6,6.8],[10.0,8.0]],"na":[[10.0,6.8],[10.0,8.0]],"isnc":true},"c10":{"nc":[[10.0,9.2],[10.6,9.2],[10.0,10.399999999999999]],"na":[[10.0,9.2],[10.0,10.399999999999999]],"isnc":true},"c12":{"nc":[[12.8,4.6],[13.4,4.6],[12.8,5.8]],"na":[[12.8,4.6],[12.8,5.8]],"isnc":false},"c13":{"nc":[[12.8,6.8],[13.4,6.8],[12.8,8.0]],"na":[[12.8,6.8],[12.8,8.0]],"isnc":true},"c15":{"nc":[[15.6,4.6],[16.2,4.6],[15.6,5.8]],"na":[[15.6,4.6],[15.6,5.8]],"isnc":false},"c17":{"nc":[[18.2,4.6],[18.8,4.6],[18.2,5.8]],"na":[[18.2,4.6],[18.2,5.8]],"isnc":false},"w0":{"na":[[0,-0.25],[0,0.9]],"isnc":false},"w1":{"na":[[0,3.7],[0,4.2]],"isnc":false},"w2":{"na":[[0,4.2],[12.8,4.2]],"isnc":false},"w3":{"na":[[12.8,4.2],[15.6,4.2]],"isnc":false},"w4":{"na":[[15.6,4.2],[18.2,4.2]],"isnc":false},"w5":{"na":[[0,4.2],[0,4.6]],"isnc":false},"w6":{"na":[[0,5.8],[0,6.2]],"isnc":false},"w7":{"na":[[0,6.2],[0,6.8]],"isnc":false},"w8":{"na":[[0,6.2],[10.0,6.2]],"isnc":false},"w9":{"na":[[0,8.0],[0,8.6]],"isnc":false},"w10":{"na":[[0,8.6],[0,9.2]],"isnc":false},"w11":{"na":[[0,8.6],[4.4,8.6]],"isnc":false},"w12":{"na":[[4.4,8.6],[7.0,8.6]],"isnc":false},"w13":{"na":[[0,10.4],[0,13.12]],"isnc":false},"w14":{"na":[[4.4,8.6],[4.4,9.2]],"isnc":false},"w15":{"na":[[7.0,8.6],[7.0,9.2]],"isnc":false},"w16":{"na":[[7.0,10.4],[7.0,11.0]],"isnc":false},"w17":{"na":[[4.4,11.0],[7.0,11.0]],"isnc":false},"w18":{"na":[[4.4,10.4],[4.4,11.0]],"isnc":false},"w19":{"na":[[4.4,11.0],[4.4,13.12]],"isnc":false},"w20":{"na":[[10.0,6.2],[10.0,6.8]],"isnc":false},"w21":{"na":[[10.0,8.0],[10.0,9.2]],"isnc":false},"w22":{"na":[[10.0,10.4],[10.0,13.04]],"isnc":false},"w23":{"na":[[12.8,4.2],[12.8,4.6]],"isnc":false},"w24":{"na":[[12.8,5.8],[12.8,6.8]],"isnc":false},"w25":{"na":[[12.8,8.0],[12.8,13.04]],"isnc":false},"w26":{"na":[[15.6,4.2],[15.6,4.6]],"isnc":false},"w27":{"na":[[15.6,5.8],[15.6,13.04]],"isnc":false},"w28":{"na":[[18.2,4.2],[18.2,4.6]],"isnc":false},"w29":{"na":[[18.2,5.8],[18.2,13.04]],"isnc":false},"w30":{"na":[[0,13.68],[0,14.4]],"isnc":false},"w31":{"na":[[4.4,13.68],[4.4,14.4]],"isnc":false},"w32":{"na":[[10.0,13.76],[10.0,14.4]],"isnc":false},"w33":{"na":[[12.8,13.76],[12.8,14.4]],"isnc":false},"w34":{"na":[[15.6,13.76],[15.6,14.4]],"isnc":false},"w35":{"na":[[18.2,13.76],[18.2,14.4]],"isnc":false},"w36":{"na":[[-1.9,14.4],[0,14.4]],"isnc":false},"w37":{"na":[[0,14.4],[4.4,14.4]],"isnc":false},"w38":{"na":[[4.4,14.4],[10.0,14.4]],"isnc":false},"w39":{"na":[[10.0,14.4],[12.8,14.4]],"isnc":false},"w40":{"na":[[12.8,14.4],[15.6,14.4]],"isnc":false},"w41":{"na":[[15.6,14.4],[18.2,14.4]],"isnc":false}}};
+var RULES=function(st){ if(st.F.F1) return '<p>Ha saltado el térmico <span class="k">-F1</span>: su 95-96 lo corta todo. Luce <b>-H3</b> por el 97-98; <b>-H4</b> se apaga porque sale de después del 95-96.</p>';
+if(st.on('KM1')&&st.P.S2) return '<p>La prensa ya ha arrancado: el 67-68 de -KT1 activó <span class="k">-KM1</span>. Ya puedes soltar -S2: el 13-14 de -KM1 la mantiene.</p>';
+if(st.on('KM1')) return '<p>Prensa en marcha: <span class="k">-KM1</span> se queda con su 13-14. <b>-H2</b> luce por el 53-54. <b>-S1</b> la para.</p>';
+if(st.P.S2) return '<p>Estás pulsando <span class="k">-S2</span>: -KT1 cuenta. <b>-H1</b> luce por el 13-14 de -KT1 y el 61-62 de -KM1. El NC de -S2 se ha abierto y apaga -H4. Si sueltas antes de tiempo, -KT1 vuelve a cero.</p>';
+return '<p>Prensa parada y lista: <b>-H4</b> luce por el 71-72 de -KM1 y el NC 1-2 de -S2. Mantén pulsado <span class="k">-S2</span> (doble clic lo deja fijado).</p>'; };
+(function(){
+var E=D.E, P={}, LAT={}, F={}, C={}, T={}, SET={}, LIT={};
+Object.keys(D.SET0).forEach(function(k){ SET[k]=D.SET0[k]; });
+function $(id){return document.getElementById(id);}
+function closed(e){
+  if(e.t==='w'||e.t==='q') return true;
+  if(e.t!=='c') return false;
+  var c=e.c, v;
+  if(c.k==='P') v=!!P[c.dev];
+  else if(c.k==='F') v=!!F[c.dev];
+  else if(c.k==='C') v=!!C[c.dev];
+  else if(c.k==='T') v=!!C[c.dev] && (T[c.dev]||0)>=SET[c.dev];
+  return c.nc ? !v : v;
+}
+function adj(list){ var a={}; list.forEach(function(e){ (a[e.a]=a[e.a]||[]).push([e,e.b]); (a[e.b]=a[e.b]||[]).push([e,e.a]); }); return a; }
+function bfs(a,start){ var d={}; d[start]=0; var q=[start]; while(q.length){ var u=q.shift(); (a[u]||[]).forEach(function(p){ if(d[p[1]]===undefined){ d[p[1]]=d[u]+1; q.push(p[1]); } }); } return d; }
+function prune(list,terms){
+  var keep=list.slice(), ch=true;
+  while(ch){ ch=false; var deg={}; keep.forEach(function(e){ deg[e.a]=(deg[e.a]||0)+1; deg[e.b]=(deg[e.b]||0)+1; });
+    var nk=keep.filter(function(e){ return (deg[e.a]>1||terms[e.a]) && (deg[e.b]>1||terms[e.b]); });
+    if(nk.length!==keep.length){ ch=true; keep=nk; } }
+  return keep;
+}
+var phase=E.filter(function(e){ return e.t!=='L' && e.c!=='n'; }), neut=E.filter(function(e){ return e.t==='w'&&e.c==='n'; }), loads=E.filter(function(e){ return e.t==='L'; });
+var R={}, ON={};
+function solve(){
+  for(var it=0;it<20;it++){
+    var cl=phase.filter(closed); R=bfs(adj(cl),D.L);
+    var ch=false; ON={};
+    loads.forEach(function(l){ var on=R[l.a]!==undefined; ON[l.id]=on; if(l.kind==='coil'&&!!C[l.dev]!==on){ C[l.dev]=on; if(!on&&l.timer) T[l.dev]=0; ch=true; } });
+    if(!ch) break;
+  }
+  // corriente (fase)
+  var terms={}; terms[D.L]=1; loads.forEach(function(l){ if(ON[l.id]) terms[l.a]=1; });
+  var cl2=phase.filter(function(e){ return closed(e) && R[e.a]!==undefined && R[e.b]!==undefined; });
+  var lit=prune(cl2,terms); LIT={};
+  lit.forEach(function(e){ LIT[e.id]=R[e.a]<=R[e.b]?1:-1; });
+  // neutro
+  var tn={}; tn[D.N]=1; loads.forEach(function(l){ if(ON[l.id]) tn[l.b]=1; });
+  var any=loads.some(function(l){return ON[l.id];});
+  if(any){ var dn=bfs(adj(neut),D.N); prune(neut,tn).forEach(function(e){ LIT[e.id]=dn[e.a]>=dn[e.b]?1:-1; }); }
+}
+function pts(e,dir){
+  var g=D.cg[e.id]; if(!g) return '';
+  var p=(e.t==='c'&&g.isnc)?g.nc:g.na;
+  if(e.t==='c'){ p=p.slice(); p.reverse(); } // de abajo (b) a arriba (a)
+  // p va de a a b en los cables; en contactos, la lista ya invertida va de b a a
+  var arr=p.slice();
+  if(e.t==='c') { if(dir===1) arr.reverse(); }
+  else if(dir===-1) arr.reverse();
+  return arr.map(function(q){return q[0]+','+q[1];}).join(' ');
+}
+function render(){
+  E.forEach(function(e){
+    if(e.t==='w'){ var el=$(e.id); if(e.c!=='n') el.classList.toggle('live', R[e.a]!==undefined && R[e.b]!==undefined); }
+    if(e.t==='c'){ var g=$(e.id); var act=(e.c.k==='P'&&P[e.c.dev])||(e.c.k==='F'&&F[e.c.dev])||(e.c.k==='C'&&C[e.c.dev])||(e.c.k==='T'&&C[e.c.dev]&&(T[e.c.dev]||0)>=SET[e.c.dev]); g.classList.toggle('on',!!act); }
+    if(e.t==='w'||e.t==='c'||e.t==='q'){ var fl=$('f'+e.id); var d=LIT[e.id]; if(d){ var s=pts(e,d); if(fl.getAttribute('points')!==s) fl.setAttribute('points',s); fl.classList.add('on'); } else fl.classList.remove('on'); }
+    if(e.t==='L'){ var g2=$(e.id); g2.classList.toggle('on',!!ON[e.id]);
+      if(e.kind==='pilot'){ var b=g2.querySelector('.bulb'); b.setAttribute('fill', ON[e.id]? b.getAttribute('data-c') : '#ffffff'); }
+      if(e.timer){ var t=$(e.id+'t'); var rem=SET[e.dev]-(T[e.dev]||0); t.textContent = C[e.dev] ? (rem>0 ? rem.toFixed(1).replace('.',',')+' s' : 'fin') : ''; }
+      var led=$('led'+e.dev); if(led) led.classList.toggle('on',!!ON[e.id]); }
+  });
+  document.querySelectorAll('.hb').forEach(function(h){ var d=h.getAttribute('data-dev'); h.classList.toggle('latched',!!LAT[d]); h.classList.toggle('pressed',!!P[d]&&!LAT[d]); });
+  document.querySelectorAll('button[data-dev]').forEach(function(b){ var d=b.getAttribute('data-dev'); b.classList.toggle('on',!!P[d]); b.classList.toggle('latched',!!LAT[d]); });
+  document.querySelectorAll('button[data-trip]').forEach(function(b){ var d=b.getAttribute('data-trip'); b.classList.toggle('on',!!F[d]); b.firstChild.nodeValue=(F[d]?'Rearmar -':'Disparar -')+d; });
+  (D.mach||[]).forEach(function(m){ var el=$('mq'+m[1]), ms=$('ms'+m[1]); if(!el) return; var txt;
+    if(m[0]==='motor'){ var cw=!!C[m[3]], ccw=m[4]?!!C[m[4]]:false; el.classList.toggle('cw',cw&&!ccw); el.classList.toggle('ccw',ccw&&!cw);
+      txt = cw&&ccw ? '¡Los dos a la vez!' : cw ? (m[4]?'Gira a derechas':'Gira') : ccw ? 'Gira a izquierdas' : 'Parado'; }
+    else { var on=!!C[m[1]]; el.classList.toggle('on',on); txt = on?'Activado':'En reposo';
+      if(m[0]==='kt'){ var r=$('rg'+m[1]); var fr=on?Math.min(1,(T[m[1]]||0)/SET[m[1]]):0; r.setAttribute('stroke-dashoffset',(100-100*fr).toFixed(1)); var done=on&&fr>=1; el.classList.toggle('done',done);
+        txt = !on ? 'En reposo' : done ? 'Tiempo cumplido' : 'Contando: '+Math.max(0,SET[m[1]]-(T[m[1]]||0)).toFixed(1).replace('.',',')+' s'; } }
+    if(ms.textContent!==txt) ms.textContent=txt; });
+  var st={P:P,F:F,C:C,T:T,SET:SET,on:function(d){return !!C[d];},lit:function(d){ return loads.some(function(l){return l.dev===d&&ON[l.id];}); },done:function(d){return !!C[d]&&(T[d]||0)>=SET[d];}};
+  var h=RULES(st)||''; var ex=$('explain'); if(ex.innerHTML!==h) ex.innerHTML=h;
+}
+function tick(dt){ var ch=false; Object.keys(SET).forEach(function(k){ if(C[k]){ var before=(T[k]||0)>=SET[k]; T[k]=(T[k]||0)+dt; if(!before&&T[k]>=SET[k]) ch=true; } else if(T[k]){ T[k]=0; ch=true; } }); return ch; }
+function upd(){ solve(); render(); }
+// pulsadores: mantener, doble clic para fijar
+function press(d,v){ if(LAT[d]&&!v) return; P[d]=v; upd(); }
+var lastClick={};
+function bindPush(el,d){
+  el.addEventListener('pointerdown',function(ev){ ev.preventDefault(); if(LAT[d]){ LAT[d]=false; P[d]=false; upd(); el.__skip=true; return; } press(d,true); });
+  ['pointerup','pointerleave','pointercancel'].forEach(function(n){ el.addEventListener(n,function(){ if(el.__skip){ el.__skip=false; return; } press(d,false); }); });
+  el.addEventListener('dblclick',function(ev){ ev.preventDefault(); LAT[d]=true; P[d]=true; upd(); });
+  el.addEventListener('keydown',function(ev){ if((ev.key===' '||ev.key==='Enter')&&!ev.repeat){ ev.preventDefault(); press(d,true); } });
+  el.addEventListener('keyup',function(ev){ if(ev.key===' '||ev.key==='Enter'){ press(d,false); } });
+}
+document.querySelectorAll('.hb').forEach(function(h){ var d=h.getAttribute('data-dev'), k=h.getAttribute('data-k');
+  if(k==='push') bindPush(h,d); else h.addEventListener('click',function(){ F[d]=!F[d]; upd(); }); });
+document.querySelectorAll('button[data-dev]').forEach(function(b){ bindPush(b,b.getAttribute('data-dev')); });
+document.querySelectorAll('button[data-trip]').forEach(function(b){ b.addEventListener('click',function(){ var d=b.getAttribute('data-trip'); F[d]=!F[d]; upd(); }); });
+document.querySelectorAll('input[data-kt]').forEach(function(i){ i.addEventListener('input',function(){ var k=i.getAttribute('data-kt'); SET[k]=+i.value; $('rv'+k).textContent=i.value+' s'; upd(); }); });
+$('bReset').addEventListener('click',function(){ P={};LAT={};F={};C={};T={}; upd(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' || e.key === 'Backspace'){ var t = e.target.tagName; if (t !== 'INPUT' && t !== 'TEXTAREA' && t !== 'SELECT'){ e.preventDefault(); location.href = 'index.html#practicas'; } } });
+var last=null;
+function loop(ts){ if(last===null) last=ts; var dt=Math.min(0.1,(ts-last)/1000); last=ts; if(tick(dt)) solve(); render(); requestAnimationFrame(loop); }
+upd(); requestAnimationFrame(loop);
+window.__st={P:P,C:C,F:F,T:T,SET:SET,LIT:function(){return LIT;}};
+})();
+
+</script>
+<script>(function(){
+  var b = document.getElementById('themeBtn'), r = document.documentElement;
+  function cur(){ var t = r.getAttribute('data-theme'); if (t) return t; return (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  function paint(){ var d = cur() === 'dark'; b.textContent = d ? '☀️' : '🌙'; }
+  b.addEventListener('click', function(){ var t = cur() === 'dark' ? 'light' : 'dark'; r.setAttribute('data-theme', t); try { localStorage.setItem('tema', t); } catch(e){} paint(); });
+  paint();
+})();</script>
+<script>(function(){
+  try {
+    var me = location.pathname.split('/').pop(); if (me && !/\.html$/.test(me)) me += '.html'; if (me) localStorage.setItem('visto:' + me, '1');
+    document.querySelectorAll('.t6nav .steps a').forEach(function(a){
+      if (localStorage.getItem('visto:' + a.getAttribute('href'))) { a.classList.add('seen'); a.title = (a.title ? a.title + ' · ' : '') + 'ya la has visto'; }
+    });
+  } catch(e) {}
+})();</script>
+</body>
+</html>
